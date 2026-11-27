@@ -1,0 +1,19 @@
+$ npm test -w web  (rama ia/claude-code, versión revisada)
+ ✓ src/carrito/calcularTotal.test.ts > calcularTotal > devuelve 0 para un carrito vacío 2ms
+ ✓ src/carrito/calcularTotal.test.ts > calcularTotal > aplica el descuento de un producto 1ms
+ ✓ src/carrito/calcularTotal.test.ts > calcularTotal > lanza "Cantidad inválida" si alguna cantidad es negativa 1ms
+ ✓ src/carrito/calcularTotal.test.ts > calcularTotal > lanza "Cantidad inválida" si la cantidad no es un número finito 0ms
+ ✓ src/carrito/calcularTotal.test.ts > calcularTotal > lanza "Descuento inválido" si el descuento es 1.5 0ms
+ ✓ src/carrito/calcularTotal.test.ts > calcularTotal > lanza "Descuento inválido" si el descuento es 15 0ms
+ ✓ src/carrito/calcularTotal.test.ts > calcularTotal > lanza "Descuento inválido" si el descuento es -0.2 0ms
+ ✓ src/carrito/calcularTotal.test.ts > calcularTotal > lanza "Descuento inválido" si el descuento es NaN 0ms
+ ✓ src/carrito/calcularTotal.test.ts > calcularTotal > acepta los extremos del descuento: 0 y 1 0ms
+ ✓ src/carrito/calcularTotal.test.ts > calcularTotal > lanza "Precio inválido" si el precio es -500 0ms
+ ✓ src/carrito/calcularTotal.test.ts > calcularTotal > lanza "Precio inválido" si el precio es NaN 0ms
+ ✓ src/carrito/calcularTotal.test.ts > calcularTotal > redondea bien los medios centavos (1.005 → 1.01, 10.075 → 10.08) 0ms
+ ✓ src/carrito/calcularTotal.test.ts > calcularTotal > suma varios productos y redondea solo al final 0ms
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+
+$ npm run typecheck
+OK (sin errores)
