@@ -1,0 +1,16 @@
+{
+  "name": "feria-andina",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Feria Andina — marketplace de productores de la Puna (Cardón Software)",
+  "workspaces": [
+    "web",
+    "api"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev -w web",
+    "dev:api": "npm run dev -w api",
+    "test": "npm test --workspaces",
+    "typecheck": "npm run typecheck --workspaces"
+  }
+}
