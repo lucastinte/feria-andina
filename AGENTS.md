@@ -1,0 +1,42 @@
+# AGENTS.md — Feria Andina
+
+Instrucciones para cualquier asistente de IA (Claude Code, Cursor, Copilot, Antigravity, etc.) que trabaje en este repo. Si algo de acá choca con un pedido puntual, preguntá antes de actuar.
+
+## Proyecto
+Feria Andina es un marketplace de productores y artesanos de la Puna (Cardón Software). Precios en pesos argentinos (ARS).
+
+## Stack
+- `web/`: React 19 + TypeScript (strict) + Vite. Tests con Vitest.
+- `api/`: Node.js 22 + Express + TypeScript (strict). Tests con Vitest.
+- Monorepo con npm workspaces. Gestor de paquetes: **npm** (no pnpm ni yarn).
+
+## Comandos
+| Acción | Comando (desde la raíz) |
+|---|---|
+| Instalar | `npm install` |
+| Levantar web | `npm run dev:web` |
+| Levantar api | `npm run dev:api` |
+| Tests de todo | `npm test` |
+| Tests de una parte | `npm test -w web` / `npm test -w api` |
+| Chequeo de tipos | `npm run typecheck` |
+
+Antes de dar una tarea por terminada, corré `npm test` y `npm run typecheck` y confirmá que pasan.
+
+## Convenciones
+- **Idioma:** nombres del dominio, mensajes de error y textos de UI en español (`calcularTotal`, `"Cantidad inválida"`). Palabras técnicas estándar en inglés están bien (`handler`, `props`).
+- **Nombres:** funciones y variables en camelCase; componentes y tipos en PascalCase; un archivo por función o componente, con el mismo nombre (`calcularTotal.ts`, `ProductoCard.tsx`).
+- **Exports:** solo exports con nombre; no `export default`.
+- **Tipos:** prohibido `any`. Tipá entradas y salidas de las funciones exportadas.
+- **Errores:** validá las entradas en el borde de la función y lanzá `Error` con mensaje claro en español. No devuelvas `null` ni valores mágicos para indicar error.
+- **Dinero:** redondeá a 2 decimales solo en el resultado final, no en pasos intermedios.
+- **Tests:** al lado del archivo, con sufijo `.test.ts` (`calcularTotal.test.ts`). Cada función nueva lleva tests del caso normal y de al menos un caso de error.
+- **Organización:** `web/src/<dominio>/` (por ejemplo `carrito/`, `catalogo/`); `api/src/<recurso>/`.
+- **Commits:** chicos y con Conventional Commits en español: `feat(web): …`, `fix(api): …`, `test: …`, `docs: …`, `chore: …`.
+
+## Lo que la IA NO debe hacer
+- No leer, crear, editar ni commitear `.env` ni ningún secreto. Para variables nuevas, agregalas a `.env.example` sin valores reales.
+- No agregar dependencias nuevas sin preguntar primero.
+- No modificar ni borrar tests existentes para que "pasen"; si un test está mal, explicá por qué.
+- No tocar archivos fuera del alcance de la tarea (ni reformatear archivos ajenos).
+- No hacer `git push`, `git push --force` ni reescribir historial.
+- No inventar APIs, endpoints o campos que no existan en el código; si falta información, preguntá.
