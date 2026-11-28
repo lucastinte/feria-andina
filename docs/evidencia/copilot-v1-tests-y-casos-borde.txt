@@ -1,0 +1,35 @@
+$ npm test -w web   (rama ia/copilot, commit 08bf63a, versión de Copilot sin tocar)
+ ✓ src/carrito/calcularTotal.test.ts > calcularTotal > devuelve cero para un carrito vacío 3ms
+ ✓ src/carrito/calcularTotal.test.ts > calcularTotal > aplica el descuento del producto y redondea el total 0ms
+ ✓ src/carrito/calcularTotal.test.ts > calcularTotal > lanza un error si alguna cantidad es negativa 1ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+
+$ npm run typecheck -w web
+OK (sin errores)
+
+$ tsx docs/evidencia/sonda-casos-borde.ts
+descuento 1.5 (150%)                 → -500
+descuento 15 (quiso decir 15%)       → -14000
+descuento -0.2                       → 1200
+precio 1.005 x1 (esperado 1.01)      → 1.01
+precio 10.075 x1 (esperado 10.08)    → 10.07
+cantidad NaN                         → NaN
+precio negativo                      → -1000
+cantidad 0.5 (medio kilo)            → 1500
+
+$ los 13 tests de la rama ia/claude-code corridos contra la implementación de Copilot (vara común)
+ ✓ devuelve 0 para un carrito vacío 2ms
+ ✓ aplica el descuento de un producto 0ms
+ ✓ lanza "Cantidad inválida" si alguna cantidad es negativa 1ms
+ × lanza "Cantidad inválida" si la cantidad no es un número finito 5ms
+ × lanza "Descuento inválido" si el descuento es 1.5 1ms
+ × lanza "Descuento inválido" si el descuento es 15 0ms
+ × lanza "Descuento inválido" si el descuento es -0.2 1ms
+ × lanza "Descuento inválido" si el descuento es NaN 1ms
+ ✓ acepta los extremos del descuento: 0 y 1 0ms
+ × lanza "Precio inválido" si el precio es -500 1ms
+ × lanza "Precio inválido" si el precio es NaN 0ms
+ × redondea bien los medios centavos (1.005 → 1.01, 10.075 → 10.08) 3ms
+ ✓ suma varios productos y redondea solo al final 0ms
+      Tests  8 failed | 5 passed (13)
