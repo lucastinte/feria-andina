@@ -1,0 +1,18 @@
+import express, { type Express } from 'express';
+import type { BaseDeDatos } from './baseDeDatos.js';
+import { manejarErrores } from './errores/manejarErrores.js';
+import { crearRutasProductos } from './productos/productosRutas.js';
+
+/** Arma la app de Express. Recibe la base por parámetro para poder testearla con una base falsa. */
+export function crearApp(db: BaseDeDatos): Express {
+  const app = express();
+  app.use(express.json());
+
+  app.get('/health', (_req, res) => {
+    res.json({ ok: true });
+  });
+
+  app.use(crearRutasProductos(db));
+  app.use(manejarErrores);
+  return app;
+}
