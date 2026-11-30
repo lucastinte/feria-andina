@@ -159,7 +159,7 @@ Responsabilidades:
 |---|---|---|
 | `estado` es uno de los 4 valores válidos | 400 | "Estado inválido" |
 | el pedido existe | 404 | "Pedido no encontrado" |
-| la transición está permitida (tabla de la sección 1) | 409 | "No se puede pasar de <actual> a <nuevo>" |
+| la transición está permitida (tabla de la sección 1) | 409 | "No se puede pasar de {actual} a {nuevo}" |
 
 ### Orden de las validaciones
 1. Forma del body (400) → 2. Existencia de recursos (404) → 3. Reglas de negocio (409). Así cada petición inválida devuelve siempre el mismo error.
