@@ -30,6 +30,7 @@ Diseño aprobado en 4 pasos encadenados (ver `docs/bitacora-m2.md`). Es el insum
 | `id` | string | identificador único |
 | `cooperativaId` | string | un pedido es de **una sola** cooperativa |
 | `comprador` | `{ nombre: string, telefono: string }` | datos de contacto, sin cuenta de usuario en el MVP; `telefono` solo números, 8 a 15 dígitos |
+| `items` | `ItemPedido[]` | uno o más ítems (ver ItemPedido) |
 | `estado` | `Estado` | ver sección de estados |
 | `total` | number | ARS, calculado por el servidor |
 | `creadoEn` | string | fecha ISO 8601 |
@@ -113,6 +114,10 @@ Respuestas:
 ```
 api/src/
 ├── index.ts                      # arma la app, monta las rutas y el manejador de errores
+├── cooperativas/
+│   └── cooperativasRepositorio.ts  # lee cooperativas (para validar que existan)
+├── productos/
+│   └── productosRepositorio.ts     # lee productos y actualiza su stock
 ├── errores/
 │   ├── ErrorDeNegocio.ts         # error con código HTTP (400, 404, 409)
 │   └── manejarErrores.ts         # middleware final: ErrorDeNegocio → { error, detalles }
@@ -131,7 +136,7 @@ Responsabilidades:
 - **Rutas:** solo conectan método + ruta con un controlador.
 - **Controlador:** valida con `validarX`, llama al servicio y devuelve el código HTTP. No tiene reglas de negocio.
 - **Servicio:** reglas de negocio. Lanza `ErrorDeNegocio` con el código que corresponde.
-- **Repositorio:** guarda y lee. En el MVP es en memoria; se puede cambiar por una base de datos sin tocar el servicio.
+- **Repositorios:** guardan y leen datos. `pedidosRepositorio` maneja pedidos; `cooperativasRepositorio` y `productosRepositorio` le dan al servicio lo que necesita para validar existencia y stock. En el MVP son en memoria; se pueden cambiar por una base de datos sin tocar el servicio.
 
 ## 4. Validaciones y errores
 
