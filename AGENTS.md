@@ -7,7 +7,8 @@ Feria Andina es un marketplace de productores y artesanos de la Puna (Cardón So
 
 ## Stack
 - `web/`: React 19 + TypeScript (strict) + Vite. Tests con Vitest.
-- `api/`: Node.js 22 + Express + TypeScript (strict). Tests con Vitest.
+- `web/`: estado compartido con Redux Toolkit (`web/src/store.ts`, hooks tipados en `web/src/hooks.ts`). Tests de componentes con Testing Library.
+- `api/`: Node.js 22 + Express + TypeScript (strict) + PostgreSQL (`pg`). Tests con Vitest y Supertest. Esquema en `api/db/esquema.sql`.
 - Monorepo con npm workspaces. Gestor de paquetes: **npm** (no pnpm ni yarn).
 
 ## Comandos
@@ -31,6 +32,12 @@ Antes de dar una tarea por terminada, corré `npm test` y `npm run typecheck` y 
 - **Dinero:** redondeá a 2 decimales solo en el resultado final, no en pasos intermedios.
 - **Tests:** al lado del archivo, con sufijo `.test.ts` (`calcularTotal.test.ts`). Cada función nueva lleva tests del caso normal y de al menos un caso de error.
 - **Organización:** `web/src/<dominio>/` (por ejemplo `carrito/`, `catalogo/`); `api/src/<recurso>/`.
+- **SQL:** todos los valores van como parámetros (`$1`, `$2`…); nunca pegues datos del usuario con `${}`. Para elegir columnas (por ejemplo, ordenar) usá una lista blanca. Traé solo las columnas que se usan.
+- **Ids:** son `INTEGER` de PostgreSQL. Validalos como enteros positivos, solo dígitos y hasta 2147483647; si no, respondé 400 con `{ error }`.
+- **Dinero desde la base:** node-postgres devuelve `NUMERIC` como texto; convertí a número antes de responder.
+- **Errores HTTP:** 400 para datos inválidos; 500 con mensaje genérico. Nunca devuelvas al cliente el error de la base.
+- **Estado en el front:** los datos que usan varias pantallas van en Redux; usá `useAppSelector` y `useAppDispatch`, no `useSelector` ni `useDispatch` directos.
+- **Tests de componentes:** con `// @vitest-environment jsdom`, buscando por rol o por texto. Después de generar un test, rompé el código a propósito y confirmá que falla.
 - **Commits:** chicos y con Conventional Commits en español: `feat(web): …`, `fix(api): …`, `test: …`, `docs: …`, `chore: …`.
 
 ## Lo que la IA NO debe hacer

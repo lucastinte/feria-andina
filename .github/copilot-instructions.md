@@ -4,7 +4,8 @@ La fuente de verdad es [`AGENTS.md`](../AGENTS.md) en la raíz. Este archivo res
 
 ## Stack
 - `web/`: React 19 + TypeScript strict + Vite, tests con Vitest.
-- `api/`: Node.js 22 + Express + TypeScript strict, tests con Vitest.
+- `api/`: Node.js 22 + Express + TypeScript strict + PostgreSQL (`pg`), tests con Vitest y Supertest. SQL siempre parametrizado (`$1`, `$2`…).
+- `web/`: estado compartido con Redux Toolkit; usá `useAppSelector` y `useAppDispatch` de `web/src/hooks.ts`.
 - Monorepo con npm workspaces. Usá **npm**.
 
 ## Comandos
