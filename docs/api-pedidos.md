@@ -29,7 +29,7 @@ Diseño aprobado en 4 pasos encadenados (ver `docs/bitacora-m2.md`). Es el insum
 |---|---|---|
 | `id` | string | identificador único |
 | `cooperativaId` | string | un pedido es de **una sola** cooperativa |
-| `comprador` | `{ nombre: string, telefono: string }` | datos de contacto, sin cuenta de usuario en el MVP |
+| `comprador` | `{ nombre: string, telefono: string }` | datos de contacto, sin cuenta de usuario en el MVP; `telefono` solo números, 8 a 15 dígitos |
 | `estado` | `Estado` | ver sección de estados |
 | `total` | number | ARS, calculado por el servidor |
 | `creadoEn` | string | fecha ISO 8601 |
@@ -140,6 +140,7 @@ Responsabilidades:
 |---|---|---|
 | `cooperativaId` presente y es texto no vacío | 400 | "cooperativaId es obligatorio" |
 | `comprador.nombre` y `comprador.telefono` presentes y no vacíos | 400 | "El comprador necesita nombre y teléfono" |
+| `comprador.telefono` tiene solo números, entre 8 y 15 dígitos | 400 | "Teléfono inválido" |
 | `items` es un arreglo con al menos 1 elemento | 400 | "El pedido necesita al menos un producto" |
 | cada `productoId` es texto no vacío | 400 | "productoId inválido" |
 | cada `cantidad` es un entero ≥ 1 (no NaN, no Infinity, no decimal) | 400 | "Cantidad inválida" |
