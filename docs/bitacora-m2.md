@@ -7,26 +7,26 @@ Claude (Anthropic), en una sola conversación para que cada paso pudiera usar lo
 
 ### Paso 1 · Modelo de datos
 - Prompt: "Rol: arquitecto backend. Objetivo: diseñar el modelo de datos de Feria Andina (marketplace de productores de la Puna). Contexto: `AGENTS.md`; el MVP es crear, consultar y cambiar de estado un pedido. Restricciones: solo cooperativas, productos y pedidos; precios en ARS; sin pagos, envíos ni usuarios. Formato: una tabla por entidad con campo, tipo y notas, más las relaciones y los estados posibles."
-- Qué revisé: que todas las entidades se relacionaran entre sí, que el `total` no lo mande el cliente y que los estados tuvieran transiciones definidas.
-- Qué corregí y por qué: se agregó `precioUnitario` en cada ítem (copia del precio al momento de la compra, para que un cambio de precio posterior no altere pedidos viejos) y la devolución de stock al cancelar. ⚠️ **Completá** con lo que vos corregiste o cambiarías.
+- Qué revisé: la tabla de estados (pendiente → confirmado → entregado, con cancelado antes de entregar) y la regla del stock (se descuenta al crear el pedido y se devuelve al cancelar). También que el `total` lo calcule el servidor y no lo mande el cliente.
+- Qué corregí y por qué: nada. Las transiciones de estado y la regla del stock me parecieron correctas y las aprobé tal cual.
 
 ### Paso 2 · Contrato de endpoints
 - Prompt: "Usando el modelo de datos aprobado en el paso anterior (pegado abajo), definí el contrato de 3 endpoints: crear pedido, consultarlo y cambiar su estado. Para cada uno: método, ruta, body, respuestas y errores con su código HTTP. Que todos los errores tengan la misma forma JSON. No agregues endpoints fuera del MVP."
-- Qué revisé: que cada campo del body existiera en el modelo y que cada código de error se pudiera provocar de verdad (404 por recurso inexistente, 409 por conflicto de estado o stock).
-- Qué corregí y por qué: ⚠️ **Completá.**
+- Qué revisé: que cada campo del body existiera en el modelo y que cada error se pudiera provocar de verdad: 404 si el recurso no existe, 409 si hay conflicto de estado o de stock, 400 si el estado enviado no existe.
+- Qué corregí y por qué: nada en el contenido. Al publicarlo en GitHub vi que el mensaje de error de transición se veía cortado y se arregló el marcador (`{actual}` y `{nuevo}`).
 
 ### Paso 3 · Estructura en Express
 - Prompt: "Con el modelo y el contrato aprobados, proponé la estructura de carpetas de `api/src/` con rutas, controlador, servicio, repositorio y validaciones, respetando `AGENTS.md` (un archivo por función, nombres en español, solo exports con nombre). Decí en una línea qué responsabilidad tiene cada archivo."
 - Qué revisé: que el controlador no tuviera reglas de negocio y que el repositorio fuera una interfaz, para poder pasar de memoria a base de datos sin tocar el servicio.
-- Qué corregí y por qué: ⚠️ **Completá.**
+- Qué corregí y por qué: nada. La separación en rutas, controlador, servicio y repositorio me pareció clara.
 
 ### Paso 4 · Validaciones y errores
 - Prompt: "Con el contrato y la estructura aprobados, listá para cada endpoint qué se valida, con qué código HTTP responde y con qué mensaje en español. Definí en qué orden se valida. Cada error tiene que corresponder a uno ya declarado en el contrato."
 - Qué revisé: que el orden fuera siempre forma del body (400) → existencia (404) → reglas de negocio (409), y que no apareciera ningún código que el contrato no tuviera.
-- Qué corregí y por qué: ⚠️ **Completá.**
+- Qué corregí y por qué: nada aplicado. Una observación para la implementación: del teléfono del comprador solo se valida que no esté vacío, así que aceptaría un valor como "abc". Queda anotado como mejora (pedir solo números y un largo mínimo).
 
 ## Una decisión que tomó el equipo (y no la IA)
-⚠️ **Completá con una decisión real del equipo.** Una candidata, si la tomaron ustedes: *"Un pedido pertenece a una sola cooperativa"*. Simplifica el stock y la entrega (cada cooperativa prepara lo suyo), a costa de que un comprador que quiera productos de dos cooperativas haga dos pedidos. Si la decisión fue otra (por ejemplo, permitir carritos mezclados), cambiá esta sección y `docs/api-pedidos.md` para que coincidan.
+Un pedido pertenece a **una sola cooperativa**. Si un comprador quiere productos de varias cooperativas, hace un pedido por cada una. Lo decidí porque si se mezclan cooperativas en un mismo pedido hay productos distintos de distintos vendedores, y además varias cooperativas pueden ofrecer el mismo producto, así que no quedaría claro a quién se le pide cada cosa ni quién lo entrega. Con un pedido por cooperativa, cada una prepara solo lo suyo y el stock se controla más fácil.
 
 ## Qué skill usaría más y por qué
-⚠️ **Completá con tu opinión.** Punto de partida: `debug-error`, porque obliga a pedir el stack trace completo y a reproducir el error con un test antes de arreglar, lo que evita fixes a ciegas.
+`debug-error`, para encontrar errores. Obliga a pasar el stack trace completo y a reproducir el error con un test antes de arreglarlo, así no se corrige a ciegas.
