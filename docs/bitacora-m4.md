@@ -42,12 +42,12 @@ URL de commit: `https://github.com/lucastinte/feria-andina/commit/<hash>`.
     - `GET /health`.
     
     Sumé esos tests (commit `23fc305`).
-  - **Después:** 99,4 % de líneas y 96,6 % de ramas. Queda sin cubrir:
+  - **Después:** 99,4 % de líneas y 96,1 % de ramas. Queda sin cubrir:
     - el `ROLLBACK` que falla (la conexión se cae en medio de una transacción);
     - dos ramas defensivas de `crearPedido` que no pueden pasar si la base responde bien.
     
     Lo acepto: provocarlos exige simular la base, y el manual dice que no hay que perseguir el 100 %.
-  - `index.ts` quedó fuera de la medición: solo arranca el servidor y se prueba levantándolo.
+  - Quedaron fuera de la medición `index.ts` y `crearTokenCooperativa.ts`: son puntos de entrada que solo conectan con la base real, y se prueban ejecutándolos (el comando del token lo probé contra una base de desarrollo).
 
 ## Refactors
 **Diagnóstico de la IA** sobre `web/src/catalogo/catalogoSlice.ts`, sin cambiar nada:
