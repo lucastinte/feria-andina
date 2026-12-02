@@ -28,13 +28,16 @@ export async function insertarPedido(
   return id;
 }
 
-/** Busca un pedido completo, con sus ítems. Devuelve `undefined` si no existe. */
-export async function buscarPedido(db: Consultor, id: number): Promise<Pedido | undefined> {
+/**
+ * Busca un pedido completo, con sus ítems, solo si es de `cooperativaId`.
+ * Devuelve `undefined` si no existe o si es de otra cooperativa (no se distingue a propósito).
+ */
+export async function buscarPedido(db: Consultor, id: number, cooperativaId: number): Promise<Pedido | undefined> {
   const { rows } = await db.query(
     `SELECT id, cooperativa_id, comprador_nombre, comprador_telefono, estado, total, creado_en, actualizado_en
        FROM pedidos
-      WHERE id = $1`,
-    [id],
+      WHERE id = $1 AND cooperativa_id = $2`,
+    [id, cooperativaId],
   );
   const fila = rows[0];
   if (!fila) return undefined;
@@ -64,9 +67,16 @@ export async function buscarPedido(db: Consultor, id: number): Promise<Pedido | 
   };
 }
 
-/** Lee el estado de un pedido y lo bloquea hasta que termine la transacción. */
-export async function bloquearEstadoPedido(tx: Consultor, id: number): Promise<Estado | undefined> {
-  const { rows } = await tx.query('SELECT estado FROM pedidos WHERE id = $1 FOR UPDATE', [id]);
+/** Lee el estado de un pedido de `cooperativaId` y lo bloquea hasta que termine la transacción. */
+export async function bloquearEstadoPedido(
+  tx: Consultor,
+  id: number,
+  cooperativaId: number,
+): Promise<Estado | undefined> {
+  const { rows } = await tx.query(
+    'SELECT estado FROM pedidos WHERE id = $1 AND cooperativa_id = $2 FOR UPDATE',
+    [id, cooperativaId],
+  );
   return rows[0]?.estado as Estado | undefined;
 }
 

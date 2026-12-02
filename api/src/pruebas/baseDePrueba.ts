@@ -1,5 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { crearBaseDeDatos, type BaseDeDatosConPool } from '../baseDeDatos.js';
+import { hashDeToken } from '../cooperativas/autenticarCooperativa.js';
+
+/** Tokens SOLO de prueba: se cargan en la base de prueba, nunca en una real. */
+export const TOKEN_COOPERATIVA_1 = 'token-de-prueba-cooperativa-1';
+export const TOKEN_COOPERATIVA_2 = 'token-de-prueba-cooperativa-2';
 
 /** URL de la base de prueba. Sin ella, los tests de integración se saltean. */
 export const URL_BASE_PRUEBA = process.env.TEST_DATABASE_URL;
@@ -33,6 +38,8 @@ export async function cargarDatosDePrueba(db: BaseDeDatosConPool): Promise<void>
        ('Quinoa del Altiplano', 'Cieneguillas')`,
     [],
   );
+  await db.query('UPDATE cooperativas SET token_hash = $2 WHERE id = $1', [1, hashDeToken(TOKEN_COOPERATIVA_1)]);
+  await db.query('UPDATE cooperativas SET token_hash = $2 WHERE id = $1', [2, hashDeToken(TOKEN_COOPERATIVA_2)]);
   await db.query(
     `INSERT INTO productos (cooperativa_id, nombre, precio, stock) VALUES
        (1, 'Poncho de llama', 45000.00, 3),

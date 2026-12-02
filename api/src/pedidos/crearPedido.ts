@@ -51,7 +51,7 @@ export async function crearPedido(db: BaseDeDatos, nuevo: NuevoPedido): Promise<
       total: calcularTotalPedido(items),
     });
 
-    const pedido = await buscarPedido(tx, id);
+    const pedido = await buscarPedido(tx, id, nuevo.cooperativaId);
     if (!pedido) throw new Error('El pedido recién creado no se encontró');
     return pedido;
   });
