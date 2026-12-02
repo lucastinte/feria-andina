@@ -18,3 +18,21 @@ describe('app', () => {
     expect(res.body).toEqual({ ok: true });
   });
 });
+
+describe('manejo de errores y cabeceras (OWASP A02 y A10)', () => {
+  it('un JSON mal formado responde 400, no 500', async () => {
+    const res = await request(crearApp(sinBase))
+      .post('/pedidos')
+      .set('Content-Type', 'application/json')
+      .send('{"cooperativaId": 1,');
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: 'El cuerpo no es un JSON válido' });
+  });
+
+  it('no anuncia qué servidor usamos (sin X-Powered-By)', async () => {
+    const res = await request(crearApp(sinBase)).get('/health');
+
+    expect(res.headers['x-powered-by']).toBeUndefined();
+  });
+});
