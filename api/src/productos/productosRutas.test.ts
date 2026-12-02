@@ -16,6 +16,7 @@ function crearBaseFalsa(filas: Record<string, unknown>[] = []) {
       llamadas.push({ texto, valores });
       return { rows: filas };
     },
+    transaccion: (trabajo) => trabajo(db),
   };
   return { db, llamadas };
 }
@@ -128,6 +129,7 @@ describe('GET /productos', () => {
       async query() {
         throw new Error('relation "productos" does not exist');
       },
+      transaccion: (trabajo) => trabajo(db),
     };
 
     const respuesta = await request(crearApp(db)).get('/productos?cooperativaId=7');
