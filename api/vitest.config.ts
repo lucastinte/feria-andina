@@ -13,5 +13,12 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts'],
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.ts'],
+      // index.ts solo arranca el servidor con la base real: se prueba levantándolo, no con tests.
+      exclude: ['src/**/*.test.ts', 'src/pruebas/**', 'src/index.ts'],
+      reporter: ['text', 'html'],
+    },
   },
 });
