@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import type { Producto } from '../types';
+import { esProducto } from './esProducto';
 
 export const MENSAJE_ERROR_CATALOGO = 'No pudimos cargar el catálogo.';
 
@@ -22,17 +23,6 @@ const estadoInicial: EstadoCatalogo = {
   error: null,
   pedidoActual: null,
 };
-
-function esProducto(dato: unknown): dato is Producto {
-  if (typeof dato !== 'object' || dato === null) return false;
-  const { id, nombre, precio, stock } = dato as Record<string, unknown>;
-  return (
-    typeof id === 'number' &&
-    typeof nombre === 'string' &&
-    typeof precio === 'number' &&
-    typeof stock === 'number'
-  );
-}
 
 /** Pide a la API los productos de una cooperativa (GET /api/productos). */
 export const cargarProductos = createAsyncThunk<
