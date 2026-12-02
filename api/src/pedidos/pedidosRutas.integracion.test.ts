@@ -13,6 +13,10 @@ import {
 } from '../pruebas/baseDePrueba.js';
 
 // Tests de integración: ruta + validación + servicio + PostgreSQL real (base de prueba).
+// En el pipeline (CI=true) la base es obligatoria: si faltara, los tests no se saltean en silencio.
+if (process.env.CI && !URL_BASE_PRUEBA) {
+  throw new Error('En CI hace falta TEST_DATABASE_URL para correr los tests de integración');
+}
 // Se saltean si no está TEST_DATABASE_URL (ver docs/api-pedidos.md, "Tests de integración").
 describe.skipIf(!URL_BASE_PRUEBA)('API de pedidos (integración con PostgreSQL)', () => {
   let db: BaseDeDatosConPool;
