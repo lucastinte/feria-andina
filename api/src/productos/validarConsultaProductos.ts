@@ -1,15 +1,6 @@
 import { ErrorDeNegocio } from '../errores/ErrorDeNegocio.js';
+import { aEnteroPositivo } from '../validaciones/aEnteroPositivo.js';
 import type { ConsultaProductos } from './tipos.js';
-
-/** Máximo de una columna INTEGER de PostgreSQL: un número más grande haría fallar la consulta con 500. */
-const ENTERO_MAXIMO = 2_147_483_647;
-const SOLO_DIGITOS = /^[1-9]\d*$/;
-
-function aEnteroPositivo(valor: unknown): number | undefined {
-  if (typeof valor !== 'string' || !SOLO_DIGITOS.test(valor)) return undefined;
-  const numero = Number(valor);
-  return numero <= ENTERO_MAXIMO ? numero : undefined;
-}
 
 /**
  * Valida los query params de GET /productos.
