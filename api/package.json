@@ -8,7 +8,8 @@
     "build": "tsc",
     "test": "vitest run --passWithNoTests",
     "typecheck": "tsc --noEmit",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "token:cooperativa": "tsx --env-file-if-exists=.env src/cooperativas/crearTokenCooperativa.ts"
   },
   "dependencies": {
     "express": "^5.3.0",
