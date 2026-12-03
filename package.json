@@ -12,6 +12,13 @@
     "dev:api": "npm run dev -w api",
     "test": "npm test --workspaces",
     "typecheck": "npm run typecheck --workspaces",
-    "build": "npm run build --workspaces"
+    "build": "npm run build --workspaces",
+    "lint": "biome lint",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build",
+    "db:reset": "npm run db:reset -w api",
+    "token:cooperativa": "npm run token:cooperativa -w api --"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10"
   }
 }
