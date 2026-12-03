@@ -1,0 +1,304 @@
+openapi: 3.1.0
+info:
+  title: API de Feria Andina
+  version: 0.2.0
+  description: |
+    Productos y pedidos de las cooperativas de Feria Andina (Cardón Software).
+    Todas las respuestas son JSON. Los errores tienen la forma `{ "error": "mensaje en español" }`
+    y un 500 nunca incluye detalles internos. Precios en ARS.
+    Una ruta que no existe responde 404 `{ "error": "Ruta no encontrada" }`.
+    Un body con JSON mal formado responde 400 `{ "error": "El cuerpo no es un JSON válido" }`.
+servers:
+  - url: http://localhost:3000
+    description: Desarrollo local (npm run dev:api)
+
+tags:
+  - name: productos
+  - name: pedidos
+  - name: salud
+
+paths:
+  /health:
+    get:
+      tags: [salud]
+      summary: Indica que la API está levantada
+      operationId: salud
+      responses:
+        '200':
+          description: La API responde.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                  ok: { type: boolean, const: true }
+
+  /productos:
+    get:
+      tags: [productos]
+      summary: Lista los productos de una cooperativa, de a 20
+      operationId: listarProductos
+      parameters:
+        - name: cooperativaId
+          in: query
+          required: true
+          description: Entero positivo, solo dígitos (máximo 2147483647).
+          schema: { type: string, pattern: '^[1-9][0-9]*$' }
+          example: '1'
+        - name: pagina
+          in: query
+          required: false
+          description: Entero positivo, solo dígitos. Por defecto 1. Una página sin productos devuelve `[]`.
+          schema: { type: string, pattern: '^[1-9][0-9]*$', default: '1' }
+      responses:
+        '200':
+          description: Hasta 20 productos ordenados por nombre (puede venir vacío).
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Producto' }
+        '400':
+          description: '`cooperativaId` falta o es inválido, o `pagina` es inválida.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              examples:
+                falta: { value: { error: cooperativaId es obligatorio } }
+                invalido: { value: { error: cooperativaId inválido } }
+                pagina: { value: { error: pagina inválida } }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+
+  /pedidos:
+    post:
+      tags: [pedidos]
+      summary: Crea un pedido (público, lo usa el comprador)
+      description: |
+        Valida el body, bloquea los productos y descuenta el stock en una sola transacción.
+        Orden de los errores: 400 (body) → 404 (cooperativa o producto inexistente) → 409 (producto de otra cooperativa o stock insuficiente).
+      operationId: crearPedido
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NuevoPedido' }
+      responses:
+        '201':
+          description: Pedido creado, en estado `pendiente`, con el total calculado por el servidor.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pedido' }
+        '400':
+          description: Body inválido.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              examples:
+                jsonRoto: { value: { error: El cuerpo no es un JSON válido } }
+                noEsObjeto: { value: { error: El pedido tiene que ser un objeto JSON } }
+                sinProductos: { value: { error: El pedido necesita al menos un producto } }
+                telefono: { value: { error: Teléfono inválido } }
+                cantidad: { value: { error: Cantidad inválida } }
+                repetido: { value: { error: Hay productos repetidos en el pedido } }
+        '404':
+          description: La cooperativa o algún producto no existe.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              examples:
+                cooperativa: { value: { error: Cooperativa no encontrada } }
+                producto: { value: { error: Producto no encontrado } }
+        '409':
+          description: Algún producto es de otra cooperativa, o no alcanza el stock.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              examples:
+                otraCooperativa: { value: { error: Hay productos que no son de esta cooperativa } }
+                stock: { value: { error: Stock insuficiente } }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+
+  /pedidos/{id}:
+    get:
+      tags: [pedidos]
+      summary: Devuelve un pedido de la cooperativa autenticada
+      operationId: obtenerPedido
+      security:
+        - tokenCooperativa: []
+      parameters:
+        - $ref: '#/components/parameters/IdPedido'
+      responses:
+        '200':
+          description: El pedido completo.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pedido' }
+        '400': { $ref: '#/components/responses/IdInvalido' }
+        '401': { $ref: '#/components/responses/NoIdentificado' }
+        '404': { $ref: '#/components/responses/PedidoNoEncontrado' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+
+  /pedidos/{id}/estado:
+    patch:
+      tags: [pedidos]
+      summary: Cambia el estado de un pedido de la cooperativa autenticada
+      description: |
+        Transiciones permitidas: pendiente → confirmado | cancelado; confirmado → entregado | cancelado.
+        `entregado` y `cancelado` son finales. Cancelar devuelve el stock.
+      operationId: cambiarEstadoPedido
+      security:
+        - tokenCooperativa: []
+      parameters:
+        - $ref: '#/components/parameters/IdPedido'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [estado]
+              properties:
+                estado: { $ref: '#/components/schemas/Estado' }
+      responses:
+        '200':
+          description: El pedido con su estado nuevo.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pedido' }
+        '400':
+          description: '`id` inválido, o `estado` falta o no existe.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              examples:
+                estado: { value: { error: Estado inválido } }
+                id: { value: { error: id de pedido inválido } }
+                jsonRoto: { value: { error: El cuerpo no es un JSON válido } }
+        '401': { $ref: '#/components/responses/NoIdentificado' }
+        '404': { $ref: '#/components/responses/PedidoNoEncontrado' }
+        '409':
+          description: La transición no está permitida desde el estado actual (incluye pedir el mismo estado).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: No se puede pasar de entregado a pendiente }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+
+components:
+  securitySchemes:
+    tokenCooperativa:
+      type: http
+      scheme: bearer
+      description: Token de la cooperativa (`npm run token:cooperativa -- <id>`). En la base se guarda solo su hash.
+
+  parameters:
+    IdPedido:
+      name: id
+      in: path
+      required: true
+      description: Entero positivo, solo dígitos.
+      schema: { type: string, pattern: '^[1-9][0-9]*$' }
+
+  responses:
+    IdInvalido:
+      description: El `id` no es un entero positivo.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: id de pedido inválido }
+    NoIdentificado:
+      description: Falta el token o no corresponde a ninguna cooperativa.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          examples:
+            sinToken: { value: { error: Falta identificarse } }
+            tokenInvalido: { value: { error: Credenciales inválidas } }
+    PedidoNoEncontrado:
+      description: No existe, o es de otra cooperativa (no se distingue a propósito).
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: Pedido no encontrado }
+    ErrorInterno:
+      description: Error inesperado. Nunca incluye detalles internos.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: Error interno del servidor }
+
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+
+    Producto:
+      type: object
+      required: [id, nombre, precio, stock]
+      properties:
+        id: { type: integer, minimum: 1 }
+        nombre: { type: string }
+        precio: { type: number, minimum: 0, description: ARS }
+        stock: { type: integer, minimum: 0 }
+      example: { id: 1, nombre: Poncho de llama, precio: 45000, stock: 3 }
+
+    Estado:
+      type: string
+      enum: [pendiente, confirmado, entregado, cancelado]
+
+    NuevoPedido:
+      type: object
+      required: [cooperativaId, comprador, items]
+      properties:
+        cooperativaId: { type: integer, minimum: 1, maximum: 2147483647 }
+        comprador:
+          type: object
+          required: [nombre, telefono]
+          properties:
+            nombre: { type: string, minLength: 1 }
+            telefono: { type: string, pattern: '^[0-9]{8,15}$' }
+        items:
+          type: array
+          minItems: 1
+          description: Sin `productoId` repetidos.
+          items:
+            type: object
+            required: [productoId, cantidad]
+            properties:
+              productoId: { type: integer, minimum: 1, maximum: 2147483647 }
+              cantidad: { type: integer, minimum: 1, maximum: 2147483647 }
+      example:
+        cooperativaId: 1
+        comprador: { nombre: Ana Quispe, telefono: '3885551234' }
+        items: [{ productoId: 1, cantidad: 2 }]
+
+    ItemPedido:
+      type: object
+      required: [productoId, cantidad, precioUnitario]
+      properties:
+        productoId: { type: integer }
+        cantidad: { type: integer, minimum: 1 }
+        precioUnitario: { type: number, description: Precio del producto al crear el pedido (ARS) }
+
+    Pedido:
+      type: object
+      required: [id, cooperativaId, comprador, items, estado, total, creadoEn, actualizadoEn]
+      properties:
+        id: { type: integer }
+        cooperativaId: { type: integer }
+        comprador:
+          type: object
+          required: [nombre, telefono]
+          properties:
+            nombre: { type: string }
+            telefono: { type: string }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/ItemPedido' }
+        estado: { $ref: '#/components/schemas/Estado' }
+        total: { type: number, description: ARS, calculado por el servidor }
+        creadoEn: { type: string, format: date-time }
+        actualizadoEn: { type: string, format: date-time }

@@ -1,0 +1,34 @@
+# Comparación del OpenAPI con las rutas reales (M5)
+
+Borrador de docs/openapi.yaml escrito a partir de docs/api-productos.md y docs/api-pedidos.md; después se comparó con el código de dos formas.
+
+## 1. Rutas registradas en Express vs. paths del OpenAPI
+
+Rutas en el código: ["GET /health","GET /productos","POST /pedidos","GET /pedidos/:id","PATCH /pedidos/:id/estado"]
+
+### Primera comparación (borrador)
+En el código y NO en el OpenAPI: ['GET /health']
+En el OpenAPI y NO en el código: ninguna
+
+### Después de corregir
+En el código y NO en el OpenAPI: ninguna
+En el OpenAPI y NO en el código: ninguna
+
+## 2. Respuestas reales de la API corriendo (25 peticiones válidas e inválidas)
+
+Cada respuesta se validó contra el esquema documentado para su código (jsonschema).
+
+Peticiones reales: 25
+GET /productos: observados ['200', '400'] · documentados (sin 500) ['200', '400']
+POST /pedidos: observados ['201', '400', '404', '409'] · documentados (sin 500) ['201', '400', '404', '409']
+GET /pedidos/{id}: observados ['200', '400', '401', '404'] · documentados (sin 500) ['200', '400', '401', '404']
+PATCH /pedidos/{id}/estado: observados ['200', '400', '401', '404', '409'] · documentados (sin 500) ['200', '400', '401', '404', '409']
+Diferencias: ninguna en códigos ni en bodies
+
+Además, revisando los mensajes reales de los 400: el borrador no tenía como ejemplo
+"El cuerpo no es un JSON válido" (POST /pedidos y PATCH /pedidos/{id}/estado) ni
+"El pedido tiene que ser un objeto JSON" (POST /pedidos). Se agregaron.
+
+## 3. Test automático
+api/src/openapi.test.ts compara en cada corrida las rutas de Express con las del OpenAPI.
+Prueba: se borró /health del OpenAPI y el test falló ("- GET /health"); al restaurarlo, pasó.
