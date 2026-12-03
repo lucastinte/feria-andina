@@ -9,7 +9,8 @@
     "test": "vitest run --passWithNoTests",
     "typecheck": "tsc --noEmit",
     "test:coverage": "vitest run --coverage",
-    "token:cooperativa": "tsx --env-file-if-exists=.env src/cooperativas/crearTokenCooperativa.ts"
+    "token:cooperativa": "tsx --env-file-if-exists=.env src/cooperativas/crearTokenCooperativa.ts",
+    "db:reset": "tsx --env-file-if-exists=.env src/db/resetearBase.ts"
   },
   "dependencies": {
     "express": "^5.3.0",

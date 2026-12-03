@@ -16,9 +16,9 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],
-      // index.ts y crearTokenCooperativa.ts son puntos de entrada que solo conectan con la base real:
+      // index.ts, crearTokenCooperativa.ts y resetearBase.ts son puntos de entrada que solo conectan con la base real:
       // se prueban ejecutándolos, no con tests.
-      exclude: ['src/**/*.test.ts', 'src/pruebas/**', 'src/index.ts', 'src/cooperativas/crearTokenCooperativa.ts'],
+      exclude: ['src/**/*.test.ts', 'src/pruebas/**', 'src/index.ts', 'src/cooperativas/crearTokenCooperativa.ts', 'src/db/resetearBase.ts'],
       reporter: ['text', 'html'],
     },
   },
