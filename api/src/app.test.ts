@@ -36,3 +36,12 @@ describe('manejo de errores y cabeceras (OWASP A02 y A10)', () => {
     expect(res.headers['x-powered-by']).toBeUndefined();
   });
 });
+
+describe('rutas inexistentes', () => {
+  it('responden 404 en JSON, como el resto de la API', async () => {
+    const res = await request(crearApp(sinBase)).get('/no-existe');
+
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({ error: 'Ruta no encontrada' });
+  });
+});

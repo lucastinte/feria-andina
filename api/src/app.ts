@@ -16,6 +16,9 @@ export function crearApp(db: BaseDeDatos): Express {
 
   app.use(crearRutasProductos(db));
   app.use(crearRutasPedidos(db));
+  app.use((_req, res) => {
+    res.status(404).json({ error: 'Ruta no encontrada' });
+  });
   app.use(manejarErrores);
   return app;
 }
