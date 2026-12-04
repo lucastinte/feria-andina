@@ -14,7 +14,7 @@ import type { ItemPedido, NuevoPedido, Pedido } from './tipos.js';
  * Orden de los errores: 404 (cooperativa o producto inexistente) → 409 (producto de otra cooperativa,
  * stock insuficiente). El body ya viene validado (400) por validarCrearPedido.
  */
-export async function crearPedido(db: BaseDeDatos, nuevo: NuevoPedido): Promise<Pedido> {
+export async function crearPedido(db: BaseDeDatos, nuevo: NuevoPedido, compradorId: number): Promise<Pedido> {
   return db.transaccion(async (tx) => {
     if (!(await existeCooperativa(tx, nuevo.cooperativaId))) {
       throw new ErrorDeNegocio(404, 'Cooperativa no encontrada');
@@ -29,7 +29,7 @@ export async function crearPedido(db: BaseDeDatos, nuevo: NuevoPedido): Promise<
     const items: ItemPedido[] = nuevo.items.map(({ productoId, cantidad }) => {
       const producto = porId.get(productoId);
       if (!producto) throw new ErrorDeNegocio(404, 'Producto no encontrado');
-      return { productoId, cantidad, precioUnitario: producto.precio };
+      return { productoId, nombre: producto.nombre, cantidad, precioUnitario: producto.precio };
     });
 
     if (productos.some((producto) => producto.cooperativaId !== nuevo.cooperativaId)) {
@@ -46,6 +46,7 @@ export async function crearPedido(db: BaseDeDatos, nuevo: NuevoPedido): Promise<
     }
     const id = await insertarPedido(tx, {
       cooperativaId: nuevo.cooperativaId,
+      compradorId,
       comprador: nuevo.comprador,
       items,
       total: calcularTotalPedido(items),

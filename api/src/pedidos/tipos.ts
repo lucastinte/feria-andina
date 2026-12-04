@@ -1,9 +1,12 @@
-export const ESTADOS = ['pendiente', 'confirmado', 'entregado', 'cancelado'] as const;
+/** RF4: recibido → preparado → entregado. Un pedido recibido o preparado también se puede cancelar. */
+export const ESTADOS = ['recibido', 'preparado', 'entregado', 'cancelado'] as const;
 
 export type Estado = (typeof ESTADOS)[number];
 
 export interface ItemPedido {
   productoId: number;
+  /** Nombre del producto (para mostrar el pedido sin otra consulta). */
+  nombre: string;
   cantidad: number;
   /** Copia del precio del producto al momento de crear el pedido (ARS). */
   precioUnitario: number;

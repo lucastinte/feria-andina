@@ -3,6 +3,7 @@ import type { Consultor } from '../baseDeDatos.js';
 export interface ProductoParaPedido {
   id: number;
   cooperativaId: number;
+  nombre: string;
   precio: number;
   stock: number;
 }
@@ -14,9 +15,9 @@ export interface ProductoParaPedido {
  */
 export async function bloquearProductos(tx: Consultor, ids: number[]): Promise<ProductoParaPedido[]> {
   const { rows } = await tx.query(
-    `SELECT id, cooperativa_id, precio, stock
+    `SELECT id, cooperativa_id, nombre, precio, stock
        FROM productos
-      WHERE id = ANY($1::int[])
+      WHERE id = ANY($1::int[]) AND activo
       ORDER BY id
         FOR UPDATE`,
     [ids],
@@ -24,6 +25,7 @@ export async function bloquearProductos(tx: Consultor, ids: number[]): Promise<P
   return rows.map((fila) => ({
     id: Number(fila.id),
     cooperativaId: Number(fila.cooperativa_id),
+    nombre: String(fila.nombre),
     precio: Number(fila.precio),
     stock: Number(fila.stock),
   }));

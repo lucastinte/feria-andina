@@ -1,9 +1,9 @@
 import type { Estado } from './tipos.js';
 
-/** Transiciones permitidas (docs/api-pedidos.md, sección 1). `entregado` y `cancelado` son finales. */
+/** Transiciones permitidas (RF4): recibido → preparado → entregado, en ese orden. `entregado` y `cancelado` son finales. */
 const TRANSICIONES: Record<Estado, readonly Estado[]> = {
-  pendiente: ['confirmado', 'cancelado'],
-  confirmado: ['entregado', 'cancelado'],
+  recibido: ['preparado', 'cancelado'],
+  preparado: ['entregado', 'cancelado'],
   entregado: [],
   cancelado: [],
 };

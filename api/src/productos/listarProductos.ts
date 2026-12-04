@@ -14,7 +14,7 @@ export async function listarProductos(
   const { rows } = await db.query(
     `SELECT id, nombre, precio, stock
        FROM productos
-      WHERE cooperativa_id = $1
+      WHERE cooperativa_id = $1 AND activo
       ORDER BY nombre, id
       LIMIT $2 OFFSET $3`,
     [cooperativaId, PRODUCTOS_POR_PAGINA, (pagina - 1) * PRODUCTOS_POR_PAGINA],

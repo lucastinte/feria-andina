@@ -4,10 +4,10 @@ import { ESTADOS, type Estado } from './tipos.js';
 
 describe('puedeCambiarEstado', () => {
   const permitidas: [Estado, Estado][] = [
-    ['pendiente', 'confirmado'],
-    ['pendiente', 'cancelado'],
-    ['confirmado', 'entregado'],
-    ['confirmado', 'cancelado'],
+    ['recibido', 'preparado'],
+    ['recibido', 'cancelado'],
+    ['preparado', 'entregado'],
+    ['preparado', 'cancelado'],
   ];
 
   it.each(permitidas)('permite %s → %s', (actual, nuevo) => {

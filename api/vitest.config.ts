@@ -13,12 +13,14 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts'],
+    // Los tests de integración comparten la base de prueba: los archivos corren de a uno.
+    fileParallelism: false,
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],
-      // index.ts, crearTokenCooperativa.ts y resetearBase.ts son puntos de entrada que solo conectan con la base real:
+      // index.ts y resetearBase.ts son puntos de entrada que solo conectan con la base real:
       // se prueban ejecutándolos, no con tests.
-      exclude: ['src/**/*.test.ts', 'src/pruebas/**', 'src/index.ts', 'src/cooperativas/crearTokenCooperativa.ts', 'src/db/resetearBase.ts'],
+      exclude: ['src/**/*.test.ts', 'src/pruebas/**', 'src/index.ts', 'src/db/resetearBase.ts'],
       reporter: ['text', 'html'],
     },
   },
