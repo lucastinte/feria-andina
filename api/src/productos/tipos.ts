@@ -1,0 +1,12 @@
+/** Producto tal como lo usa el catálogo del front. Precio en ARS. */
+export interface Producto {
+  id: number;
+  nombre: string;
+  precio: number;
+  stock: number;
+}
+
+export interface ConsultaProductos {
+  cooperativaId: number;
+  pagina: number;
+}

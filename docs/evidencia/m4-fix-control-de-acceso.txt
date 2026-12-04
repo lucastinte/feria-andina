@@ -1,0 +1,27 @@
+# Fix de control de acceso (OWASP A01) · antes y después
+
+## ANTES del fix (código según el contrato del M2, sin control de acceso)
+
+ ❯ src/pedidos/pedidosRutas.integracion.test.ts (30 tests | 5 failed | 24 skipped) 425ms
+       × GET sin identificarse responde 401 y no muestra los datos del comprador 112ms
+       × PATCH sin identificarse responde 401 y no cambia el pedido 64ms
+       × con un token que no existe responde 401 50ms
+       × la cooperativa 2 no puede ver un pedido de la cooperativa 1: 404, como si no existiera 44ms
+       × la cooperativa 2 no puede cancelar un pedido de la cooperativa 1 66ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 200 to be 401 // Object.is equality
+AssertionError: expected 200 to be 401 // Object.is equality
+AssertionError: expected 200 to be 401 // Object.is equality
+AssertionError: expected 200 to be 404 // Object.is equality
+AssertionError: expected 200 to be 404 // Object.is equality
+      Tests  5 failed | 1 passed | 24 skipped (30)
+
+## DESPUÉS del fix
+
+✓ src/pedidos/pedidosRutas.integracion.test.ts > API de pedidos (integración con PostgreSQL) > Control de acceso (OWASP A01) > GET sin identificarse responde 401 y no muestra los datos del comprador 63ms
+✓ src/pedidos/pedidosRutas.integracion.test.ts > API de pedidos (integración con PostgreSQL) > Control de acceso (OWASP A01) > PATCH sin identificarse responde 401 y no cambia el pedido 41ms
+✓ src/pedidos/pedidosRutas.integracion.test.ts > API de pedidos (integración con PostgreSQL) > Control de acceso (OWASP A01) > con un token que no existe responde 401 43ms
+✓ src/pedidos/pedidosRutas.integracion.test.ts > API de pedidos (integración con PostgreSQL) > Control de acceso (OWASP A01) > la cooperativa 2 no puede ver un pedido de la cooperativa 1: 404, como si no existiera 39ms
+✓ src/pedidos/pedidosRutas.integracion.test.ts > API de pedidos (integración con PostgreSQL) > Control de acceso (OWASP A01) > la cooperativa 2 no puede cancelar un pedido de la cooperativa 1 41ms
+✓ src/pedidos/pedidosRutas.integracion.test.ts > API de pedidos (integración con PostgreSQL) > Control de acceso (OWASP A01) > la cooperativa dueña sí puede ver y cambiar su pedido 40ms
+Tests  6 passed | 24 skipped (30)

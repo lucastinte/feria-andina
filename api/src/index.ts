@@ -1,13 +1,13 @@
-import express from 'express';
+import { crearApp } from './app.js';
+import { crearBaseDeDatos } from './baseDeDatos.js';
 
-const app = express();
+const urlBase = process.env.DATABASE_URL;
+if (!urlBase) {
+  throw new Error('Falta DATABASE_URL: copiá api/.env.example a api/.env y completalo');
+}
+
 const port = Number(process.env.PORT ?? 3000);
-
-app.use(express.json());
-
-app.get('/health', (_req, res) => {
-  res.json({ ok: true });
-});
+const app = crearApp(crearBaseDeDatos(urlBase));
 
 app.listen(port, () => {
   console.log(`API de Feria Andina escuchando en http://localhost:${port}`);

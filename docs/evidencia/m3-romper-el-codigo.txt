@@ -1,0 +1,30 @@
+### Rotura 1: TarjetaProducto muestra el precio aunque no haya stock
+     × sin stock, muestra «Sin stock» y no muestra precio ni cantidad 11ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/catalogo/TarjetaProducto.test.tsx > TarjetaProducto > sin stock, muestra «Sin stock» y no muestra precio ni cantidad
+AssertionError: expected <p class="_precio_24ccfe"></p> to be null
+      Tests  1 failed | 3 passed (4)
+
+### Rotura 2: la consulta pega cooperativaId dentro del SQL
+     × pasa los valores como parámetros y trae solo las columnas del front 9ms
+     × pagina de a 20: la página 3 salta los primeros 40 5ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/productos/productosRutas.test.ts > GET /productos > pasa los valores como parámetros y trae solo las columnas del front
+AssertionError: expected 'SELECT id, nombre, precio, stock\n   …' to match /cooperativa_id = \$1/
+ FAIL  src/productos/productosRutas.test.ts > GET /productos > pagina de a 20: la página 3 salta los primeros 40
+AssertionError: expected [ 20, 40 ] to deeply equal [ 7, 20, 40 ]
+      Tests  2 failed | 15 passed (17)
+
+### Rotura 3: el useEffect de Catalogo no depende de cooperativaId
+     × vuelve a pedir los productos cuando cambia la cooperativa 13ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/catalogo/Catalogo.test.tsx > Catalogo > vuelve a pedir los productos cuando cambia la cooperativa
+AssertionError: expected [ Array(1) ] to include '/api/productos?cooperativaId=2&pagina…'
+      Tests  1 failed | 3 passed (4)
+
+### Rotura 4: la validación acepta cooperativaId gigante (como Number.isInteger)
+     × responde 400 si cooperativaId es 99999999999 (más grande que un INTEGER de PostgreSQL) 7ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/productos/productosRutas.test.ts > GET /productos > responde 400 si cooperativaId es 99999999999 (más grande que un INTEGER de PostgreSQL)
+AssertionError: expected 200 to be 400 // Object.is equality
+      Tests  1 failed | 16 passed (17)

@@ -1,0 +1,46 @@
+# Pipeline de CI de Feria Andina: cada PR y cada push a main pasan por los mismos controles.
+name: CI
+
+on:
+  pull_request: # todos los PR, también los que apuntan a otra rama (por ejemplo el #2)
+  push:
+    branches: [main]
+
+# El token del workflow solo puede leer el repo: no necesita más.
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    # PostgreSQL de prueba, solo para esta corrida: se crea vacío y se borra al terminar.
+    # No usa contraseña porque no es accesible desde afuera ni guarda datos reales.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: feria_andina_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # Con esta variable corren los 30 tests de integración (sin ella se saltearían).
+      TEST_DATABASE_URL: postgresql://postgres@localhost:5432/feria_andina_test
+
+    steps:
+      - uses: actions/checkout@v7 # baja el código del repo
+      - uses: actions/setup-node@v7 # instala Node (el proyecto usa Node 22)
+        with:
+          node-version: 22
+          cache: npm # reutiliza las dependencias entre corridas
+      - run: npm ci # instala exactamente lo del package-lock.json
+      - run: npm run typecheck # tipos de web y api (hace de "lint" mientras no haya ESLint)
+      - run: npm test # tests de web y api, incluidos los de integración
+      - run: npm run build # comprueba que web y api compilan
