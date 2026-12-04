@@ -1,9 +1,11 @@
 openapi: 3.1.0
 info:
   title: API de Feria Andina
-  version: 0.2.0
+  version: 0.3.0
   description: |
-    Productos y pedidos de las cooperativas de Feria Andina (Cardón Software).
+    MVP de Feria Andina (Cardón Software): login con dos roles (cooperativa y comprador), ABM de productos
+    con stock, pedidos con estados y panel de ventas. Cada cooperativa solo ve y modifica lo suyo:
+    un recurso ajeno responde 404.
     Todas las respuestas son JSON. Los errores tienen la forma `{ "error": "mensaje en español" }`
     y un 500 nunca incluye detalles internos. Precios en ARS.
     Una ruta que no existe responde 404 `{ "error": "Ruta no encontrada" }`.
@@ -16,6 +18,9 @@ tags:
   - name: productos
   - name: pedidos
   - name: salud
+  - name: auth
+  - name: cooperativas
+  - name: ventas
 
 paths:
   /health:
@@ -33,6 +38,105 @@ paths:
                 required: [ok]
                 properties:
                   ok: { type: boolean, const: true }
+
+  /auth/login:
+    post:
+      tags: [auth]
+      summary: Inicia sesión (cooperativa o comprador, RF1)
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, clave]
+              properties:
+                email: { type: string, format: email }
+                clave: { type: string }
+      responses:
+        '200':
+          description: Sesión abierta.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Sesion' }
+        '400':
+          description: Falta el email o la clave.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: Email y clave son obligatorios }
+        '401':
+          description: Email o clave incorrectos (el mismo mensaje en los dos casos).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: Email o clave incorrectos }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+
+  /auth/registro:
+    post:
+      tags: [auth]
+      summary: Crea una cuenta de comprador y abre su sesión
+      operationId: registro
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nombre, email, telefono, clave]
+              properties:
+                nombre: { type: string, minLength: 1 }
+                email: { type: string, format: email }
+                telefono: { type: string, pattern: '^[0-9]{8,15}$' }
+                clave: { type: string, minLength: 8 }
+      responses:
+        '201':
+          description: Cuenta creada con rol comprador.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Sesion' }
+        '400':
+          description: Algún dato es inválido.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              examples:
+                email: { value: { error: Email inválido } }
+                clave: { value: { error: La clave necesita al menos 8 caracteres } }
+        '409':
+          description: Ya existe una cuenta con ese email.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: Ya existe una cuenta con ese email }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+
+  /auth/logout:
+    post:
+      tags: [auth]
+      summary: Cierra la sesión del token enviado
+      operationId: logout
+      security:
+        - sesion: []
+      responses:
+        '204': { description: Sesión cerrada (o ya no existía). }
+
+  /cooperativas:
+    get:
+      tags: [cooperativas]
+      summary: Lista de cooperativas (público, para elegir a quién comprar)
+      operationId: listarCooperativas
+      responses:
+        '200':
+          description: Cooperativas ordenadas por nombre.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Cooperativa' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
 
   /productos:
     get:
@@ -70,14 +174,112 @@ paths:
                 pagina: { value: { error: pagina inválida } }
         '500': { $ref: '#/components/responses/ErrorInterno' }
 
+    post:
+      tags: [productos]
+      summary: Alta de un producto de la cooperativa autenticada (RF2)
+      operationId: crearProducto
+      security:
+        - sesion: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProductoNuevo' }
+      responses:
+        '201':
+          description: Producto creado.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Producto' }
+        '400': { $ref: '#/components/responses/ProductoInvalido' }
+        '401': { $ref: '#/components/responses/NoIdentificado' }
+        '403': { $ref: '#/components/responses/RolIncorrecto' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+
+  /productos/{id}:
+    patch:
+      tags: [productos]
+      summary: Modifica nombre, precio o stock de un producto propio (RF2)
+      operationId: modificarProducto
+      security:
+        - sesion: []
+      parameters:
+        - $ref: '#/components/parameters/IdProducto'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CambiosProducto' }
+      responses:
+        '200':
+          description: Producto actualizado.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Producto' }
+        '400': { $ref: '#/components/responses/ProductoInvalido' }
+        '401': { $ref: '#/components/responses/NoIdentificado' }
+        '403': { $ref: '#/components/responses/RolIncorrecto' }
+        '404': { $ref: '#/components/responses/ProductoNoEncontrado' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+    delete:
+      tags: [productos]
+      summary: Baja lógica de un producto propio (deja de listarse; los pedidos viejos lo conservan)
+      operationId: borrarProducto
+      security:
+        - sesion: []
+      parameters:
+        - $ref: '#/components/parameters/IdProducto'
+      responses:
+        '204': { description: Producto dado de baja. }
+        '400':
+          description: El `id` no es un entero positivo.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: id de producto inválido }
+        '401': { $ref: '#/components/responses/NoIdentificado' }
+        '403': { $ref: '#/components/responses/RolIncorrecto' }
+        '404': { $ref: '#/components/responses/ProductoNoEncontrado' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+
   /pedidos:
+    get:
+      tags: [pedidos]
+      summary: Pedidos de la cooperativa autenticada, los más nuevos primero (hasta 200)
+      operationId: listarPedidos
+      security:
+        - sesion: []
+      parameters:
+        - name: estado
+          in: query
+          required: false
+          schema: { $ref: '#/components/schemas/Estado' }
+      responses:
+        '200':
+          description: Lista de pedidos con sus ítems.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Pedido' }
+        '400':
+          description: '`estado` no es uno de los válidos.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: Estado inválido }
+        '401': { $ref: '#/components/responses/NoIdentificado' }
+        '403': { $ref: '#/components/responses/RolIncorrecto' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
     post:
       tags: [pedidos]
-      summary: Crea un pedido (público, lo usa el comprador)
+      summary: El comprador arma y confirma un pedido (RF3)
       description: |
         Valida el body, bloquea los productos y descuenta el stock en una sola transacción.
         Orden de los errores: 400 (body) → 404 (cooperativa o producto inexistente) → 409 (producto de otra cooperativa o stock insuficiente).
       operationId: crearPedido
+      security:
+        - sesion: []
       requestBody:
         required: true
         content:
@@ -85,7 +287,7 @@ paths:
             schema: { $ref: '#/components/schemas/NuevoPedido' }
       responses:
         '201':
-          description: Pedido creado, en estado `pendiente`, con el total calculado por el servidor.
+          description: Pedido creado, en estado `recibido`, con el total calculado por el servidor.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Pedido' }
@@ -101,8 +303,10 @@ paths:
                 telefono: { value: { error: Teléfono inválido } }
                 cantidad: { value: { error: Cantidad inválida } }
                 repetido: { value: { error: Hay productos repetidos en el pedido } }
+        '401': { $ref: '#/components/responses/NoIdentificado' }
+        '403': { $ref: '#/components/responses/RolIncorrecto' }
         '404':
-          description: La cooperativa o algún producto no existe.
+          description: La cooperativa o algún producto no existe (o está dado de baja).
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -125,7 +329,7 @@ paths:
       summary: Devuelve un pedido de la cooperativa autenticada
       operationId: obtenerPedido
       security:
-        - tokenCooperativa: []
+        - sesion: []
       parameters:
         - $ref: '#/components/parameters/IdPedido'
       responses:
@@ -136,6 +340,7 @@ paths:
               schema: { $ref: '#/components/schemas/Pedido' }
         '400': { $ref: '#/components/responses/IdInvalido' }
         '401': { $ref: '#/components/responses/NoIdentificado' }
+        '403': { $ref: '#/components/responses/RolIncorrecto' }
         '404': { $ref: '#/components/responses/PedidoNoEncontrado' }
         '500': { $ref: '#/components/responses/ErrorInterno' }
 
@@ -144,11 +349,11 @@ paths:
       tags: [pedidos]
       summary: Cambia el estado de un pedido de la cooperativa autenticada
       description: |
-        Transiciones permitidas: pendiente → confirmado | cancelado; confirmado → entregado | cancelado.
+        Transiciones permitidas: recibido → preparado | cancelado; preparado → entregado | cancelado (RF4).
         `entregado` y `cancelado` son finales. Cancelar devuelve el stock.
       operationId: cambiarEstadoPedido
       security:
-        - tokenCooperativa: []
+        - sesion: []
       parameters:
         - $ref: '#/components/parameters/IdPedido'
       requestBody:
@@ -176,23 +381,48 @@ paths:
                 id: { value: { error: id de pedido inválido } }
                 jsonRoto: { value: { error: El cuerpo no es un JSON válido } }
         '401': { $ref: '#/components/responses/NoIdentificado' }
+        '403': { $ref: '#/components/responses/RolIncorrecto' }
         '404': { $ref: '#/components/responses/PedidoNoEncontrado' }
         '409':
           description: La transición no está permitida desde el estado actual (incluye pedir el mismo estado).
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
-              example: { error: No se puede pasar de entregado a pendiente }
+              example: { error: No se puede pasar de entregado a recibido }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+
+  /ventas:
+    get:
+      tags: [ventas]
+      summary: Panel de ventas de la cooperativa autenticada (RF5)
+      description: Suma los pedidos que no están cancelados. Los meses se calculan en hora de Jujuy (America/Argentina/Jujuy).
+      operationId: obtenerVentas
+      security:
+        - sesion: []
+      responses:
+        '200':
+          description: Ventas por producto (de mayor a menor) y por mes.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ventas' }
+        '401': { $ref: '#/components/responses/NoIdentificado' }
+        '403': { $ref: '#/components/responses/RolIncorrecto' }
         '500': { $ref: '#/components/responses/ErrorInterno' }
 
 components:
   securitySchemes:
-    tokenCooperativa:
+    sesion:
       type: http
       scheme: bearer
-      description: Token de la cooperativa (`npm run token:cooperativa -- <id>`). En la base se guarda solo su hash.
+      description: Token que devuelve `POST /auth/login` o `/auth/registro`. Vence a los 7 días; en la base se guarda solo su hash.
 
   parameters:
+    IdProducto:
+      name: id
+      in: path
+      required: true
+      description: Entero positivo, solo dígitos.
+      schema: { type: string, pattern: '^[1-9][0-9]*$' }
     IdPedido:
       name: id
       in: path
@@ -208,19 +438,44 @@ components:
           schema: { $ref: '#/components/schemas/Error' }
           example: { error: id de pedido inválido }
     NoIdentificado:
-      description: Falta el token o no corresponde a ninguna cooperativa.
+      description: Falta el token, no existe o venció.
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
           examples:
             sinToken: { value: { error: Falta identificarse } }
             tokenInvalido: { value: { error: Credenciales inválidas } }
+    RolIncorrecto:
+      description: La sesión es de otro rol (por ejemplo, un comprador en una ruta de cooperativa).
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          examples:
+            cooperativa: { value: { error: Solo para cooperativas } }
+            comprador: { value: { error: Solo para compradores } }
+    ProductoNoEncontrado:
+      description: No existe, está dado de baja o es de otra cooperativa.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: Producto no encontrado }
     PedidoNoEncontrado:
       description: No existe, o es de otra cooperativa (no se distingue a propósito).
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
           example: { error: Pedido no encontrado }
+    ProductoInvalido:
+      description: Algún campo del producto es inválido.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          examples:
+            nombre: { value: { error: El nombre es obligatorio } }
+            precio: { value: { error: Precio inválido } }
+            stock: { value: { error: Stock inválido } }
+            sinCambios: { value: { error: 'No hay cambios: mandá nombre, precio o stock' } }
+            id: { value: { error: id de producto inválido } }
     ErrorInterno:
       description: Error inesperado. Nunca incluye detalles internos.
       content:
@@ -245,9 +500,71 @@ components:
         stock: { type: integer, minimum: 0 }
       example: { id: 1, nombre: Poncho de llama, precio: 45000, stock: 3 }
 
+    Cooperativa:
+      type: object
+      required: [id, nombre, localidad]
+      properties:
+        id: { type: integer }
+        nombre: { type: string }
+        localidad: { type: string }
+
+    Sesion:
+      type: object
+      required: [token, usuario]
+      properties:
+        token: { type: string }
+        usuario:
+          type: object
+          required: [id, nombre, rol, cooperativaId]
+          properties:
+            id: { type: integer }
+            nombre: { type: string }
+            rol: { type: string, enum: [cooperativa, comprador] }
+            cooperativaId: { type: [integer, 'null'] }
+
+    ProductoNuevo:
+      type: object
+      required: [nombre, precio, stock]
+      properties:
+        nombre: { type: string, minLength: 1, maxLength: 100 }
+        precio: { type: number, minimum: 0, maximum: 9999999999.99, multipleOf: 0.01 }
+        stock: { type: integer, minimum: 0, maximum: 2147483647 }
+
+    CambiosProducto:
+      type: object
+      minProperties: 1
+      properties:
+        nombre: { type: string, minLength: 1, maxLength: 100 }
+        precio: { type: number, minimum: 0, maximum: 9999999999.99, multipleOf: 0.01 }
+        stock: { type: integer, minimum: 0, maximum: 2147483647 }
+
+    Ventas:
+      type: object
+      required: [porProducto, porMes]
+      properties:
+        porProducto:
+          type: array
+          items:
+            type: object
+            required: [productoId, nombre, unidades, total]
+            properties:
+              productoId: { type: integer }
+              nombre: { type: string }
+              unidades: { type: integer }
+              total: { type: number, description: ARS }
+        porMes:
+          type: array
+          items:
+            type: object
+            required: [mes, pedidos, total]
+            properties:
+              mes: { type: string, pattern: '^[0-9]{4}-[0-9]{2}$', example: '2026-12' }
+              pedidos: { type: integer }
+              total: { type: number, description: ARS }
+
     Estado:
       type: string
-      enum: [pendiente, confirmado, entregado, cancelado]
+      enum: [recibido, preparado, entregado, cancelado]
 
     NuevoPedido:
       type: object
@@ -277,9 +594,10 @@ components:
 
     ItemPedido:
       type: object
-      required: [productoId, cantidad, precioUnitario]
+      required: [productoId, nombre, cantidad, precioUnitario]
       properties:
         productoId: { type: integer }
+        nombre: { type: string }
         cantidad: { type: integer, minimum: 1 }
         precioUnitario: { type: number, description: Precio del producto al crear el pedido (ARS) }
 

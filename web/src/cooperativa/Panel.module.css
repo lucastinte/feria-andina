@@ -1,0 +1,182 @@
+.secciones {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.secciones button {
+  min-height: 2.75rem;
+  border: 1px solid var(--borde);
+  border-radius: 0.5rem;
+  background: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.secciones .activa {
+  border-color: var(--acento);
+  background: var(--acento);
+  color: #fff;
+}
+
+.lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tarjeta {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--borde);
+  border-radius: 0.75rem;
+  background: var(--superficie);
+}
+
+.tarjeta h3 {
+  margin: 0;
+}
+
+.cabecera {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.estado {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.recibido {
+  background: #fdf0c8;
+}
+
+.preparado {
+  background: #dcebfb;
+}
+
+.entregado {
+  background: #dcf1df;
+}
+
+.cancelado {
+  background: #f3dede;
+}
+
+.suave {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+.items {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.total {
+  margin: 0;
+  font-weight: 700;
+}
+
+.campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: 0.5rem;
+}
+
+.campos label,
+.filtro {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+
+.filtro {
+  max-width: 14rem;
+  margin-bottom: 1rem;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.principal,
+.secundario,
+.peligro {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.principal {
+  border: 0;
+  background: var(--acento);
+  color: #fff;
+}
+
+.principal:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.secundario {
+  border: 1px solid var(--borde);
+  background: #fff;
+  color: var(--texto);
+}
+
+.peligro {
+  border: 0;
+  background: var(--error);
+  color: #fff;
+}
+
+.tabla {
+  width: 100%;
+  margin-bottom: 1.5rem;
+  border-collapse: collapse;
+  background: var(--superficie);
+}
+
+.tabla th,
+.tabla td {
+  padding: 0.6rem 0.5rem;
+  border-bottom: 1px solid var(--borde);
+  text-align: left;
+}
+
+.tabla td {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.barra {
+  display: block;
+  height: 0.35rem;
+  margin-top: 0.3rem;
+  border-radius: 999px;
+  background: var(--acento);
+}
+
+.error {
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  background: #f3dede;
+  color: var(--error);
+  font-weight: 600;
+}

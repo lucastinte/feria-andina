@@ -8,6 +8,32 @@ Mientras la versión empiece con 0, la API todavía puede cambiar entre versione
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-04
+
+### Added
+- Login con dos roles, cooperativa y comprador: `POST /auth/login`, `POST /auth/registro` (compradores) y `POST /auth/logout`. Claves guardadas con `scrypt` y sesiones de 7 días guardadas como hash.
+- ABM de productos para la cooperativa dueña: `POST /productos`, `PATCH /productos/:id` y `DELETE /productos/:id` (baja lógica).
+- `GET /pedidos?estado=`: pedidos de la cooperativa, del más nuevo al más viejo, con nombre de cada producto.
+- Panel de ventas `GET /ventas`: unidades y total por producto y por mes (hora de Jujuy), sin cancelados.
+- `GET /cooperativas` para elegir a quién comprarle.
+- Web: tienda con selector de cooperativa y paginación, carrito que no deja pasar el stock, ingreso y registro, y panel de la cooperativa con pestañas Pedidos, Productos y Ventas. Usable en celular.
+- Datos de ejemplo para la demo: 2 cooperativas, 7 productos, 3 usuarios y pedidos de octubre a diciembre.
+- Documentos de cierre: `docs/plan.md`, `docs/bitacora.md`, `docs/impacto.md` y `docs/cheatsheet.md`.
+
+### Changed
+- **Rompe compatibilidad:** los estados del pedido ahora son `recibido → preparado → entregado` (más `cancelado` desde recibido o preparado), como pide el brief.
+- **Rompe compatibilidad:** `POST /pedidos` exige una sesión de comprador y toma sus datos de la cuenta.
+- La identificación de cooperativas pasa del token manual al login; se quitó `npm run token:cooperativa`.
+- Contrato `docs/openapi.yaml` en la versión 0.3.0 con todas las rutas nuevas.
+
+### Fixed
+- El catálogo muestra el stock actualizado después de confirmar un pedido.
+- Las pantallas ya no quedan más anchas que un celular de 390 px.
+
+### Security
+- Cada cooperativa ve y modifica solo sus productos, pedidos y ventas (lo ajeno responde 404); un comprador recibe 403 en las rutas de cooperativa.
+- Email inexistente y clave incorrecta responden el mismo 401, para no revelar qué emails tienen cuenta.
+
 ## [0.2.0] - 2026-12-03
 
 ### Added
@@ -40,6 +66,7 @@ Mientras la versión empiece con 0, la API todavía puede cambiar entre versione
 - Monorepo con npm workspaces: `web/` (React + TypeScript + Vite) y `api/` (Node.js + Express + TypeScript).
 - `AGENTS.md` y `.github/copilot-instructions.md` con las reglas para asistentes de IA.
 
-[Unreleased]: https://github.com/lucastinte/feria-andina/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/lucastinte/feria-andina/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/lucastinte/feria-andina/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/lucastinte/feria-andina/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/lucastinte/feria-andina/releases/tag/v0.1.0

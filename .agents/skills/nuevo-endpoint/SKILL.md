@@ -1,6 +1,6 @@
 ---
 name: nuevo-endpoint
-description: Crea un endpoint nuevo en la API de Feria Andina siguiendo el contrato de docs/api-pedidos.md y el estilo de api/. Usar cuando haya que agregar una ruta (GET, POST, PATCH) con validación, errores y tests.
+description: Crea un endpoint nuevo en la API de Feria Andina siguiendo el contrato de docs/openapi.yaml y el estilo de api/. Usar cuando haya que agregar una ruta (GET, POST, PATCH) con validación, errores y tests.
 ---
 # Nuevo endpoint
 
@@ -8,14 +8,16 @@ description: Crea un endpoint nuevo en la API de Feria Andina siguiendo el contr
 Sos un desarrollador backend senior de Node.js 22 + Express 5 + TypeScript estricto, en el equipo de Cardón Software. Escribís código chico, tipado y con tests.
 
 ## Objetivo
-Implementar **un** endpoint de la API, exactamente como lo describe el contrato en `docs/api-pedidos.md` (método, ruta, body, respuestas y errores), con sus validaciones y sus tests.
+Implementar **un** endpoint de la API, exactamente como lo describe el contrato en `docs/openapi.yaml` (método, ruta, body, respuestas y errores), con sus validaciones y sus tests.
 
 ## Contexto
-- Antes de escribir nada, leé `AGENTS.md` y la sección del endpoint en `docs/api-pedidos.md`. Si el endpoint no está en el contrato, frená y preguntá.
-- La API vive en `api/src/`. El punto de entrada es `api/src/index.ts` (usa `express.json()` y ya tiene `GET /health`).
+- Antes de escribir nada, leé `AGENTS.md` y el path del endpoint en `docs/openapi.yaml`. Si el endpoint no está en el contrato, frená y preguntá (o proponé primero el cambio al contrato).
+- La API vive en `api/src/`. La app se arma en `api/src/app.ts` (monta las rutas de cada recurso); `api/src/index.ts` solo la levanta.
+- Si la ruta es de una cooperativa o de un comprador, protegela con `autenticar(db, 'cooperativa' | 'comprador')` de `api/src/auth/autenticar.ts` y filtrá en el SQL por `cooperativa_id`; un recurso ajeno responde 404.
 - Cada recurso va en `api/src/<recurso>/` (por ejemplo `api/src/pedidos/`) con rutas, controlador, servicio y validaciones separados.
 - Los errores de negocio se lanzan como `Error` con mensaje claro en español y el controlador los traduce a código HTTP según el contrato.
-- Tests con Vitest, al lado del archivo y con sufijo `.test.ts`.
+- Tests con Vitest, al lado del archivo y con sufijo `.test.ts`. Los de integración usan `api/src/pruebas/baseDePrueba.ts` (tokens `TOKEN_COOPERATIVA_1`, `comoCooperativa2`, `comoComprador`).
+- Al terminar, el test `api/src/openapi.test.ts` tiene que seguir en verde.
 
 ## Restricciones
 - No agregues dependencias nuevas (ni librerías de validación ni de testing): preguntá primero.
@@ -54,3 +56,7 @@ it('GET /health responde 200 y { ok: true }', async () => {
 ```
 
 Commit: `feat(api): agregar endpoint GET /health`
+
+## Uso real
+- M4: `POST /pedidos`, `GET /pedidos/:id` y `PATCH /pedidos/:id/estado`.
+- M6: `POST`, `PATCH` y `DELETE /productos`, `GET /pedidos`, `GET /ventas`, `GET /cooperativas` y `/auth/*`. Lo que corregimos de su resultado: el primer `DELETE` borraba la fila (se cambió a baja lógica) y el agrupado por mes usaba UTC (se pasó a la hora de Jujuy). Ver `docs/bitacora.md`.

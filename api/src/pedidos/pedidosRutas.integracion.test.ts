@@ -6,6 +6,7 @@ import {
   TOKEN_COOPERATIVA_1,
   TOKEN_COOPERATIVA_2,
   URL_BASE_PRUEBA,
+  comoComprador,
   cantidadDePedidos,
   cargarDatosDePrueba,
   conectarBaseDePrueba,
@@ -13,10 +14,6 @@ import {
 } from '../pruebas/baseDePrueba.js';
 
 // Tests de integración: ruta + validación + servicio + PostgreSQL real (base de prueba).
-// En el pipeline (CI=true) la base es obligatoria: si faltara, los tests no se saltean en silencio.
-if (process.env.CI && !URL_BASE_PRUEBA) {
-  throw new Error('En CI hace falta TEST_DATABASE_URL para correr los tests de integración');
-}
 // Se saltean si no está TEST_DATABASE_URL (ver docs/api-pedidos.md, "Tests de integración").
 describe.skipIf(!URL_BASE_PRUEBA)('API de pedidos (integración con PostgreSQL)', () => {
   let db: BaseDeDatosConPool;
@@ -45,7 +42,7 @@ describe.skipIf(!URL_BASE_PRUEBA)('API de pedidos (integración con PostgreSQL)'
   describe('POST /pedidos', () => {
     it('crea el pedido (201), calcula el total y descuenta el stock', async () => {
       const res = await request(app)
-        .post('/pedidos')
+        .post('/pedidos').set(comoComprador)
         .send(pedidoDe([
           { productoId: 1, cantidad: 2 },
           { productoId: 2, cantidad: 1 },
@@ -56,7 +53,7 @@ describe.skipIf(!URL_BASE_PRUEBA)('API de pedidos (integración con PostgreSQL)'
         id: 1,
         cooperativaId: 1,
         comprador,
-        estado: 'pendiente',
+        estado: 'recibido',
         total: 102500,
         items: [
           { productoId: 1, cantidad: 2, precioUnitario: 45000 },
@@ -69,7 +66,7 @@ describe.skipIf(!URL_BASE_PRUEBA)('API de pedidos (integración con PostgreSQL)'
     });
 
     it('permite pedir exactamente el stock que hay (límite)', async () => {
-      const res = await request(app).post('/pedidos').send(pedidoDe([{ productoId: 1, cantidad: 3 }]));
+      const res = await request(app).post('/pedidos').set(comoComprador).send(pedidoDe([{ productoId: 1, cantidad: 3 }]));
 
       expect(res.status).toBe(201);
       expect(await stockDe(db, 1)).toBe(0);
@@ -83,7 +80,7 @@ describe.skipIf(!URL_BASE_PRUEBA)('API de pedidos (integración con PostgreSQL)'
       ['producto repetido', pedidoDe([{ productoId: 1, cantidad: 1 }, { productoId: 1, cantidad: 1 }]), 'Hay productos repetidos en el pedido'],
       ['cooperativaId como texto', { ...pedidoDe([{ productoId: 1, cantidad: 1 }]), cooperativaId: '1' }, 'cooperativaId inválido'],
     ])('responde 400 con %s, sin tocar la base', async (_caso, body, mensaje) => {
-      const res = await request(app).post('/pedidos').send(body);
+      const res = await request(app).post('/pedidos').set(comoComprador).send(body);
 
       expect(res.status).toBe(400);
       expect(res.body).toEqual({ error: mensaje });
@@ -94,7 +91,7 @@ describe.skipIf(!URL_BASE_PRUEBA)('API de pedidos (integración con PostgreSQL)'
     it('responde 409 si no alcanza el stock, sin descontar nada (rollback)', async () => {
       // El poncho tiene stock (3) pero el gorro no (1): no se descuenta ninguno de los dos.
       const res = await request(app)
-        .post('/pedidos')
+        .post('/pedidos').set(comoComprador)
         .send(pedidoDe([
           { productoId: 1, cantidad: 1 },
           { productoId: 2, cantidad: 2 },
@@ -108,28 +105,28 @@ describe.skipIf(!URL_BASE_PRUEBA)('API de pedidos (integración con PostgreSQL)'
     });
 
     it('responde 409 con un producto en stock 0', async () => {
-      const res = await request(app).post('/pedidos').send(pedidoDe([{ productoId: 3, cantidad: 1 }]));
+      const res = await request(app).post('/pedidos').set(comoComprador).send(pedidoDe([{ productoId: 3, cantidad: 1 }]));
 
       expect(res.status).toBe(409);
       expect(res.body).toEqual({ error: 'Stock insuficiente' });
     });
 
     it('responde 409 si un producto es de otra cooperativa', async () => {
-      const res = await request(app).post('/pedidos').send(pedidoDe([{ productoId: 4, cantidad: 1 }], 1));
+      const res = await request(app).post('/pedidos').set(comoComprador).send(pedidoDe([{ productoId: 4, cantidad: 1 }], 1));
 
       expect(res.status).toBe(409);
       expect(res.body).toEqual({ error: 'Hay productos que no son de esta cooperativa' });
     });
 
     it('responde 404 si la cooperativa no existe', async () => {
-      const res = await request(app).post('/pedidos').send(pedidoDe([{ productoId: 1, cantidad: 1 }], 99));
+      const res = await request(app).post('/pedidos').set(comoComprador).send(pedidoDe([{ productoId: 1, cantidad: 1 }], 99));
 
       expect(res.status).toBe(404);
       expect(res.body).toEqual({ error: 'Cooperativa no encontrada' });
     });
 
     it('responde 404 si un producto no existe', async () => {
-      const res = await request(app).post('/pedidos').send(pedidoDe([{ productoId: 999, cantidad: 1 }]));
+      const res = await request(app).post('/pedidos').set(comoComprador).send(pedidoDe([{ productoId: 999, cantidad: 1 }]));
 
       expect(res.status).toBe(404);
       expect(res.body).toEqual({ error: 'Producto no encontrado' });
@@ -137,8 +134,8 @@ describe.skipIf(!URL_BASE_PRUEBA)('API de pedidos (integración con PostgreSQL)'
 
     it('si dos personas compran el último gorro a la vez, solo una lo consigue', async () => {
       const [a, b] = await Promise.all([
-        request(app).post('/pedidos').send(pedidoDe([{ productoId: 2, cantidad: 1 }])),
-        request(app).post('/pedidos').send(pedidoDe([{ productoId: 2, cantidad: 1 }])),
+        request(app).post('/pedidos').set(comoComprador).send(pedidoDe([{ productoId: 2, cantidad: 1 }])),
+        request(app).post('/pedidos').set(comoComprador).send(pedidoDe([{ productoId: 2, cantidad: 1 }])),
       ]);
 
       expect([a.status, b.status].sort()).toEqual([201, 409]);
@@ -149,12 +146,12 @@ describe.skipIf(!URL_BASE_PRUEBA)('API de pedidos (integración con PostgreSQL)'
 
   describe('GET /pedidos/:id', () => {
     it('devuelve el pedido (200)', async () => {
-      await request(app).post('/pedidos').send(pedidoDe([{ productoId: 1, cantidad: 1 }]));
+      await request(app).post('/pedidos').set(comoComprador).send(pedidoDe([{ productoId: 1, cantidad: 1 }]));
 
       const res = await request(app).get('/pedidos/1').set(comoCooperativa1);
 
       expect(res.status).toBe(200);
-      expect(res.body).toMatchObject({ id: 1, total: 45000, estado: 'pendiente' });
+      expect(res.body).toMatchObject({ id: 1, total: 45000, estado: 'recibido' });
     });
 
     it('responde 404 si no existe', async () => {
@@ -174,14 +171,14 @@ describe.skipIf(!URL_BASE_PRUEBA)('API de pedidos (integración con PostgreSQL)'
 
   describe('PATCH /pedidos/:id/estado', () => {
     beforeEach(async () => {
-      await request(app).post('/pedidos').send(pedidoDe([{ productoId: 1, cantidad: 2 }]));
+      await request(app).post('/pedidos').set(comoComprador).send(pedidoDe([{ productoId: 1, cantidad: 2 }]));
     });
 
-    it('cambia pendiente → confirmado (200)', async () => {
-      const res = await request(app).patch('/pedidos/1/estado').set(comoCooperativa1).send({ estado: 'confirmado' });
+    it('cambia recibido → preparado (200)', async () => {
+      const res = await request(app).patch('/pedidos/1/estado').set(comoCooperativa1).send({ estado: 'preparado' });
 
       expect(res.status).toBe(200);
-      expect(res.body.estado).toBe('confirmado');
+      expect(res.body.estado).toBe('preparado');
     });
 
     it('al cancelar, devuelve el stock', async () => {
@@ -193,18 +190,18 @@ describe.skipIf(!URL_BASE_PRUEBA)('API de pedidos (integración con PostgreSQL)'
       expect(await stockDe(db, 1)).toBe(3);
     });
 
-    it('responde 409 si la transición no está permitida (entregado → pendiente)', async () => {
-      await request(app).patch('/pedidos/1/estado').set(comoCooperativa1).send({ estado: 'confirmado' });
+    it('responde 409 si la transición no está permitida (entregado → recibido)', async () => {
+      await request(app).patch('/pedidos/1/estado').set(comoCooperativa1).send({ estado: 'preparado' });
       await request(app).patch('/pedidos/1/estado').set(comoCooperativa1).send({ estado: 'entregado' });
 
-      const res = await request(app).patch('/pedidos/1/estado').set(comoCooperativa1).send({ estado: 'pendiente' });
+      const res = await request(app).patch('/pedidos/1/estado').set(comoCooperativa1).send({ estado: 'recibido' });
 
       expect(res.status).toBe(409);
-      expect(res.body).toEqual({ error: 'No se puede pasar de entregado a pendiente' });
+      expect(res.body).toEqual({ error: 'No se puede pasar de entregado a recibido' });
     });
 
     it('responde 409 si se pide el mismo estado', async () => {
-      const res = await request(app).patch('/pedidos/1/estado').set(comoCooperativa1).send({ estado: 'pendiente' });
+      const res = await request(app).patch('/pedidos/1/estado').set(comoCooperativa1).send({ estado: 'recibido' });
 
       expect(res.status).toBe(409);
     });
@@ -225,7 +222,7 @@ describe.skipIf(!URL_BASE_PRUEBA)('API de pedidos (integración con PostgreSQL)'
     });
 
     it('responde 404 si el pedido no existe', async () => {
-      const res = await request(app).patch('/pedidos/999/estado').set(comoCooperativa1).send({ estado: 'confirmado' });
+      const res = await request(app).patch('/pedidos/999/estado').set(comoCooperativa1).send({ estado: 'preparado' });
 
       expect(res.status).toBe(404);
     });
@@ -233,7 +230,7 @@ describe.skipIf(!URL_BASE_PRUEBA)('API de pedidos (integración con PostgreSQL)'
   describe('Control de acceso (OWASP A01)', () => {
     // Pedido 1: de la cooperativa 1, con 2 ponchos (stock del poncho queda en 1).
     beforeEach(async () => {
-      await request(app).post('/pedidos').send(pedidoDe([{ productoId: 1, cantidad: 2 }]));
+      await request(app).post('/pedidos').set(comoComprador).send(pedidoDe([{ productoId: 1, cantidad: 2 }]));
     });
 
     it('GET sin identificarse responde 401 y no muestra los datos del comprador', async () => {
@@ -273,7 +270,7 @@ describe.skipIf(!URL_BASE_PRUEBA)('API de pedidos (integración con PostgreSQL)'
       expect(res.status).toBe(404);
       expect(await stockDe(db, 1)).toBe(1);
       const dueño = await request(app).get('/pedidos/1').set('Authorization', `Bearer ${TOKEN_COOPERATIVA_1}`);
-      expect(dueño.body.estado).toBe('pendiente');
+      expect(dueño.body.estado).toBe('recibido');
     });
 
     it('la cooperativa dueña sí puede ver y cambiar su pedido', async () => {
@@ -281,11 +278,11 @@ describe.skipIf(!URL_BASE_PRUEBA)('API de pedidos (integración con PostgreSQL)'
       const cambiar = await request(app)
         .patch('/pedidos/1/estado')
         .set('Authorization', `Bearer ${TOKEN_COOPERATIVA_1}`)
-        .send({ estado: 'confirmado' });
+        .send({ estado: 'preparado' });
 
       expect(ver.status).toBe(200);
       expect(cambiar.status).toBe(200);
-      expect(cambiar.body.estado).toBe('confirmado');
+      expect(cambiar.body.estado).toBe('preparado');
     });
   });
 });

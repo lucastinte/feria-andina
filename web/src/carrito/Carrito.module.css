@@ -1,0 +1,82 @@
+.carrito {
+  padding: 1rem;
+  border: 1px solid var(--borde);
+  border-radius: 0.75rem;
+  background: var(--superficie);
+}
+
+.carrito h2 {
+  margin-top: 0;
+}
+
+.items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--borde);
+}
+
+.nombre {
+  font-weight: 600;
+}
+
+.cantidad {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.cantidad button {
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--borde);
+  border-radius: 0.5rem;
+  background: #fff;
+  cursor: pointer;
+}
+
+.total {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.formulario {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.formulario label {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+
+.confirmar {
+  width: 100%;
+  min-height: 2.75rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--acento);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.exito {
+  color: var(--exito);
+  font-weight: 600;
+}
+
+.error {
+  margin: 0;
+  color: var(--error);
+  font-weight: 600;
+}

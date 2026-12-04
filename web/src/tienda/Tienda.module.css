@@ -1,0 +1,46 @@
+.tienda {
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (min-width: 900px) {
+  .tienda {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    align-items: start;
+  }
+}
+
+.catalogo h1 {
+  margin-top: 0;
+}
+
+.selector {
+  display: grid;
+  gap: 0.25rem;
+  max-width: 24rem;
+  margin-bottom: 1rem;
+  font-weight: 600;
+}
+
+.aviso {
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--acento-suave);
+}
+
+.paginas {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+.paginas button {
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border: 1px solid var(--borde);
+  border-radius: 0.5rem;
+  background: #fff;
+  cursor: pointer;
+}

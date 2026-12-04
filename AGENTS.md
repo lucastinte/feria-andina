@@ -23,7 +23,7 @@ Feria Andina es un marketplace de productores y artesanos de la Puna (Cardón So
 | Lint (Biome) | `npm run lint` |
 | Todo lo del pipeline | `npm run check` |
 | Recargar la base de desarrollo | `npm run db:reset` |
-| Token de una cooperativa | `npm run token:cooperativa -- <id>` |
+| Usuarios de prueba (clave `feria2026`) | `rosa@manosdelaquebrada.test`, `juan@quinoadelaltiplano.test` (cooperativas), `ana@compradora.test` (comprador) |
 
 Antes de dar una tarea por terminada, corré `npm run check` (lint, tipos, tests y build: lo mismo que el pipeline) y confirmá que pasa.
 
@@ -43,7 +43,10 @@ Antes de dar una tarea por terminada, corré `npm run check` (lint, tipos, tests
 - **Estado en el front:** los datos que usan varias pantallas van en Redux; usá `useAppSelector` y `useAppDispatch`, no `useSelector` ni `useDispatch` directos.
 - **Componentes:** props tipadas (nada de `any`), `key` con el `id` del dato (nunca el índice) y `<button>` para las acciones (nunca `<div onClick>`).
 - **Tests de componentes:** con `// @vitest-environment jsdom`, buscando por rol o por texto. Después de generar un test, rompé el código a propósito y confirmá que falla.
-- **Control de acceso:** todo endpoint que lee o cambia datos de una cooperativa exige su token y filtra en el SQL por `cooperativa_id` de quien pide (`WHERE id = $1 AND cooperativa_id = $2`). Un recurso ajeno responde 404. Cada endpoint nuevo lleva un test "otra cooperativa → 404".
+- **Login y roles:** hay dos roles, `cooperativa` y `comprador`. Las rutas protegidas usan `autenticar(db, rol)` de `api/src/auth/autenticar.ts` y leen quién pide con `cooperativaAutenticada(res)` o `compradorAutenticado(res)`. Claves con `hashearClave`/`verificarClave` (`scrypt`); los tokens de sesión se guardan solo como hash en `sesiones`.
+- **Estados del pedido:** `recibido → preparado → entregado`; `cancelado` desde recibido o preparado (devuelve el stock). Las reglas viven en `api/src/pedidos/puedeCambiarEstado.ts`.
+- **Productos:** se dan de baja con `activo = false` (baja lógica), nunca con `DELETE`: los pedidos viejos los siguen nombrando. Toda consulta de catálogo filtra `AND activo`.
+- **Control de acceso:** todo endpoint que lee o cambia datos de una cooperativa exige su sesión y filtra en el SQL por `cooperativa_id` de quien pide (`WHERE id = $1 AND cooperativa_id = $2`). Un recurso ajeno responde 404. Cada endpoint nuevo lleva un test "otra cooperativa → 404".
 - **Transacciones:** si una operación escribe en más de una tabla (pedido + stock), va en `db.transaccion(...)`; lo que se lee para decidir se bloquea con `FOR UPDATE`.
 - **Tests de integración:** contra la base de prueba (`TEST_DATABASE_URL`, con "test" en el nombre), nunca simulando la base ni la función que se prueba. Probá los límites de cada regla (por ejemplo stock 5: pedir 4, 5 y 6).
 - **Fixes de seguridad:** primero un test que reproduce el ataque y falla; después el fix.

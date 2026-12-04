@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import type { Producto } from '../types';
 import { useAppDispatch, useAppSelector } from '../hooks';
 import { cargarProductos } from './catalogoSlice';
 import estilos from './Catalogo.module.css';
@@ -6,6 +7,10 @@ import { TarjetaProducto } from './TarjetaProducto';
 
 interface Props {
   cooperativaId: number;
+  /** Página de 20 productos (por defecto, la primera). */
+  pagina?: number;
+  /** Si se pasa, cada tarjeta con stock muestra el botón «Agregar al carrito». */
+  onAgregar?: (producto: Producto) => void;
 }
 
 /**
@@ -18,15 +23,15 @@ interface Props {
  * @example
  * <Catalogo cooperativaId={1} />
  */
-export function Catalogo({ cooperativaId }: Props) {
+export function Catalogo({ cooperativaId, pagina = 1, onAgregar }: Props) {
   const dispatch = useAppDispatch();
   const { productos, estado, error } = useAppSelector((s) => s.catalogo);
 
   useEffect(() => {
-    const pedido = dispatch(cargarProductos({ cooperativaId }));
-    // Si cambia la cooperativa o se desmonta, cancelamos el pedido anterior.
+    const pedido = dispatch(cargarProductos({ cooperativaId, pagina }));
+    // Si cambia la cooperativa o la página, o se desmonta, cancelamos el pedido anterior.
     return () => pedido.abort();
-  }, [dispatch, cooperativaId]);
+  }, [dispatch, cooperativaId, pagina]);
 
   if (estado === 'inicial' || estado === 'cargando') {
     return <p role="status">Cargando productos…</p>;
@@ -42,7 +47,7 @@ export function Catalogo({ cooperativaId }: Props) {
     <ul className={estilos.grilla}>
       {productos.map((producto) => (
         <li key={producto.id}>
-          <TarjetaProducto producto={producto} />
+          <TarjetaProducto producto={producto} onAgregar={onAgregar} />
         </li>
       ))}
     </ul>

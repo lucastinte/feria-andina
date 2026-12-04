@@ -1,0 +1,57 @@
+/* Base global: tipografía, colores y tamaños táctiles. Los componentes usan CSS Modules. */
+:root {
+  --fondo: #faf6ef;
+  --superficie: #fffaf2;
+  --borde: #e2d6c3;
+  --texto: #2b2118;
+  --texto-suave: #6b5a48;
+  --acento: #9c4a1a;
+  --acento-suave: #f3e2d3;
+  --exito: #2f6b3a;
+  --error: #a12a2a;
+  color-scheme: light;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--texto);
+  background: var(--fondo);
+  line-height: 1.45;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+input,
+select {
+  /* Sin esto, un input no se achica por debajo de su ancho natural y desborda la pantalla del celular. */
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--borde);
+  border-radius: 0.5rem;
+  background: #fff;
+  color: var(--texto);
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: 2px;
+}
