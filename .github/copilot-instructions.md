@@ -29,3 +29,8 @@ La fuente de verdad es [`AGENTS.md`](../AGENTS.md) en la raíz. Este archivo res
 - No cambiar tests existentes para que pasen.
 - No modificar archivos fuera de la tarea.
 - No inventar APIs ni campos que no existan en el código.
+
+## Seguridad y tests (M4)
+- Endpoints de una cooperativa: exigí su token y filtrá por `cooperativa_id` en el SQL; un recurso ajeno responde 404, con su test.
+- Escrituras en más de una tabla, en una transacción (`db.transaccion`).
+- Tests de integración contra la base de prueba (`TEST_DATABASE_URL`), sin simular lo que se prueba.

@@ -39,6 +39,10 @@ Antes de dar una tarea por terminada, corré `npm test` y `npm run typecheck` y 
 - **Estado en el front:** los datos que usan varias pantallas van en Redux; usá `useAppSelector` y `useAppDispatch`, no `useSelector` ni `useDispatch` directos.
 - **Componentes:** props tipadas (nada de `any`), `key` con el `id` del dato (nunca el índice) y `<button>` para las acciones (nunca `<div onClick>`).
 - **Tests de componentes:** con `// @vitest-environment jsdom`, buscando por rol o por texto. Después de generar un test, rompé el código a propósito y confirmá que falla.
+- **Control de acceso:** todo endpoint que lee o cambia datos de una cooperativa exige su token y filtra en el SQL por `cooperativa_id` de quien pide (`WHERE id = $1 AND cooperativa_id = $2`). Un recurso ajeno responde 404. Cada endpoint nuevo lleva un test "otra cooperativa → 404".
+- **Transacciones:** si una operación escribe en más de una tabla (pedido + stock), va en `db.transaccion(...)`; lo que se lee para decidir se bloquea con `FOR UPDATE`.
+- **Tests de integración:** contra la base de prueba (`TEST_DATABASE_URL`, con "test" en el nombre), nunca simulando la base ni la función que se prueba. Probá los límites de cada regla (por ejemplo stock 5: pedir 4, 5 y 6).
+- **Fixes de seguridad:** primero un test que reproduce el ataque y falla; después el fix.
 - **Commits:** chicos y con Conventional Commits en español: `feat(web): …`, `fix(api): …`, `test: …`, `docs: …`, `chore: …`.
 
 ## Lo que la IA NO debe hacer

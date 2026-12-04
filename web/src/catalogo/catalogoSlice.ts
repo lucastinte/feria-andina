@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import type { Producto } from '../types';
+import { esProducto } from './esProducto';
 
 export const MENSAJE_ERROR_CATALOGO = 'No pudimos cargar el catálogo.';
 
@@ -23,17 +24,6 @@ const estadoInicial: EstadoCatalogo = {
   pedidoActual: null,
 };
 
-function esProducto(dato: unknown): dato is Producto {
-  if (typeof dato !== 'object' || dato === null) return false;
-  const { id, nombre, precio, stock } = dato as Record<string, unknown>;
-  return (
-    typeof id === 'number' &&
-    typeof nombre === 'string' &&
-    typeof precio === 'number' &&
-    typeof stock === 'number'
-  );
-}
-
 /** Pide a la API los productos de una cooperativa (GET /api/productos). */
 export const cargarProductos = createAsyncThunk<
   Producto[],
@@ -54,6 +44,11 @@ export const cargarProductos = createAsyncThunk<
   return datos;
 });
 
+/** Una respuesta solo cuenta si es del último pedido: así un pedido viejo no pisa al nuevo. */
+function esDelPedidoActual(state: EstadoCatalogo, requestId: string): boolean {
+  return state.pedidoActual === requestId;
+}
+
 const catalogoSlice = createSlice({
   name: 'catalogo',
   initialState: estadoInicial,
@@ -67,13 +62,13 @@ const catalogoSlice = createSlice({
         state.pedidoActual = action.meta.requestId;
       })
       .addCase(cargarProductos.fulfilled, (state, action) => {
-        if (state.pedidoActual !== action.meta.requestId) return;
+        if (!esDelPedidoActual(state, action.meta.requestId)) return;
         state.estado = 'listo';
         state.productos = action.payload;
         state.pedidoActual = null;
       })
       .addCase(cargarProductos.rejected, (state, action) => {
-        if (state.pedidoActual !== action.meta.requestId) return;
+        if (!esDelPedidoActual(state, action.meta.requestId)) return;
         state.estado = 'error';
         state.error = action.payload ?? MENSAJE_ERROR_CATALOGO;
         state.pedidoActual = null;
