@@ -1,5 +1,7 @@
 # API de productos · Feria Andina
 
+> **Documento histórico** (diseño del M2/M3). El contrato vigente de la API es [`openapi.yaml`](openapi.yaml): desde la versión 0.3.0 los estados son recibido → preparado → entregado y hay login con dos roles.
+
 Endpoint que usa el catálogo del front para mostrar los productos de una cooperativa.
 Código en `api/src/productos/`; tests en `api/src/productos/productosRutas.test.ts`.
 

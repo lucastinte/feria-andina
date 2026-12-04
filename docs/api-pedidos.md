@@ -1,5 +1,7 @@
 # API de pedidos · Feria Andina (MVP)
 
+> **Documento histórico** (diseño del M2/M3). El contrato vigente de la API es [`openapi.yaml`](openapi.yaml): desde la versión 0.3.0 los estados son recibido → preparado → entregado y hay login con dos roles.
+
 Diseño aprobado en 4 pasos encadenados (ver `docs/bitacora-m2.md`). Es el insumo de la clase en vivo 2, donde se convierte en código.
 
 **Alcance del MVP:** crear un pedido, consultarlo y cambiar su estado. Fuera del MVP: pagos, envíos, autenticación, edición de ítems, listados y filtros. Precios en ARS.

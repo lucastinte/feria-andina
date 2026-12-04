@@ -2,8 +2,20 @@
 
 Marketplace de cooperativas de productores y artesanos de la Puna. Proyecto de **Cardón Software**.
 
-- **Web:** catálogo de productos de una cooperativa (React + TypeScript + Redux Toolkit + Vite).
-- **API:** productos y pedidos con stock, estados y control de acceso por cooperativa (Node.js + Express + TypeScript + PostgreSQL).
+MVP para que una cooperativa deje de perder pedidos, controle su stock y vea qué se vende:
+
+| # | Qué hace | Quién |
+|---|---|---|
+| RF1 | Login con dos roles: cooperativa y comprador (el comprador puede registrarse) | los dos |
+| RF2 | Alta, edición y baja de productos con stock | cooperativa |
+| RF3 | Armar un carrito y confirmar el pedido sin pasar el stock | comprador |
+| RF4 | Cambiar el estado del pedido: recibido → preparado → entregado (o cancelado) | cooperativa |
+| RF5 | Panel de ventas por producto y por mes | cooperativa |
+
+Cada cooperativa ve y modifica solo sus datos. Se usa desde el celular.
+
+- **Web:** React + TypeScript + Redux Toolkit + Vite.
+- **API:** Node.js + Express + TypeScript + PostgreSQL. Contrato en [`docs/openapi.yaml`](docs/openapi.yaml).
 
 > Este README se verificó siguiéndolo al pie de la letra en una carpeta vacía (ver `docs/bitacora-m5.md`).
 
@@ -34,7 +46,7 @@ Con PostgreSQL instalado con Homebrew alcanza con eso: el usuario es el de tu si
 ```bash
 createdb feria_andina
 createdb feria_andina_test
-npm run db:reset       # crea las tablas y carga 2 cooperativas y 5 productos de ejemplo
+npm run db:reset       # crea las tablas y carga datos de ejemplo (2 cooperativas, 7 productos, 3 usuarios y pedidos)
 ```
 `npm run db:reset` borra y recarga la base de **desarrollo** cada vez que lo corras. No funciona contra una base de producción.
 
@@ -47,24 +59,31 @@ npm run dev:web        # web en http://localhost:5173
 Para comprobar que anda:
 - http://localhost:3000/health → `{"ok":true}`
 - http://localhost:3000/productos?cooperativaId=1 → los productos de la cooperativa 1
-- http://localhost:5173 → el catálogo en el navegador
+- http://localhost:5173 → la tienda en el navegador
 
-## 5. Usar la API de pedidos
-Crear un pedido es público (lo hace el comprador):
+## 5. Probar la app
+Entrá a http://localhost:5173 con estos usuarios de ejemplo (clave de todos: `feria2026`, solo para desarrollo):
+
+| Usuario | Rol | Qué podés probar |
+|---|---|---|
+| `rosa@manosdelaquebrada.test` | Cooperativa «Manos de la Quebrada» | Pestañas Pedidos (cambiar estados), Productos (alta, edición, baja) y Ventas |
+| `juan@quinoadelaltiplano.test` | Cooperativa «Quinoa del Altiplano» | Lo mismo, y comprobar que no ve nada de la otra cooperativa |
+| `ana@compradora.test` | Comprador | Elegir cooperativa, sumar al carrito y confirmar el pedido |
+
+Sin iniciar sesión se puede ver la tienda y armar el carrito; para confirmar hay que ingresar o crear una cuenta de comprador.
+
+También se puede usar la API directo:
 ```bash
-curl -X POST http://localhost:3000/pedidos -H 'Content-Type: application/json' \
-  -d '{"cooperativaId":1,"comprador":{"nombre":"Ana Quispe","telefono":"3885551234"},"items":[{"productoId":1,"cantidad":1}]}'
-```
-Ver o cambiar el estado de un pedido exige el token de la cooperativa:
-```bash
-npm run token:cooperativa -- 1     # muestra el token de la cooperativa 1 (una sola vez)
-curl http://localhost:3000/pedidos/1 -H 'Authorization: Bearer TOKEN'
+curl -X POST http://localhost:3000/auth/login -H 'Content-Type: application/json' \
+  -d '{"email":"rosa@manosdelaquebrada.test","clave":"feria2026"}'
+# devuelve {"token": "...", "usuario": {...}}
+curl http://localhost:3000/pedidos -H 'Authorization: Bearer TOKEN'
 ```
 El contrato completo está en [`docs/openapi.yaml`](docs/openapi.yaml).
 
 ## 6. Tests y calidad
 ```bash
-npm test                     # web y API (incluye 30 tests de integración contra feria_andina_test)
+npm test                     # web y API (incluye tests de integración contra feria_andina_test)
 npm run test:coverage -w api # cobertura de la API
 npm run lint                 # Biome
 npm run check                # lo mismo que el pipeline: lint, tipos, tests y build
@@ -74,10 +93,10 @@ Si `TEST_DATABASE_URL` queda vacía, los tests de integración se saltean (en el
 ## Estructura
 | Carpeta | Qué hay |
 |---|---|
-| `web/src/catalogo/` | Slice de Redux, `Catalogo` y `TarjetaProducto` |
-| `api/src/` | Rutas, servicios y repositorios por recurso (`productos/`, `pedidos/`, `cooperativas/`) |
+| `web/src/` | Pantallas por dominio: `tienda/`, `catalogo/`, `carrito/`, `sesion/`, `cooperativa/` (panel) y sus slices de Redux |
+| `api/src/` | Rutas, servicios y repositorios por recurso (`auth/`, `productos/`, `pedidos/`, `ventas/`, `cooperativas/`) |
 | `api/db/` | Esquema SQL y datos de ejemplo |
-| `docs/` | Contrato de la API (`openapi.yaml`), bitácoras de cada módulo y evidencias |
+| `docs/` | Contrato (`openapi.yaml`), `plan.md`, `bitacora.md`, `impacto.md`, `cheatsheet.md`, bitácoras por módulo y evidencias |
 | `.agents/skills/` | Comandos de IA del equipo (`/describir-pr`, `/debug-error`…) |
 | `.github/workflows/ci.yml` | Pipeline: lint, tipos, tests con PostgreSQL y build en cada PR |
 
@@ -86,5 +105,5 @@ Si `TEST_DATABASE_URL` queda vacía, los tests de integración se saltean (en el
 - Ningún PR entra a `main` con el pipeline en rojo.
 - Reglas para asistentes de IA: [`AGENTS.md`](AGENTS.md).
 
-## Próximos pasos (fuera del MVP actual)
-Pantallas para armar pedidos y cambiar su estado, selector de cooperativa y paginación en el catálogo, login de compradores y panel de ventas.
+## Próximos pasos (fuera del MVP)
+Pagos en línea, envíos, avisos por WhatsApp al comprador cuando cambia el estado, recuperar la clave y alta de cooperativas desde la app (hoy se cargan en la base).

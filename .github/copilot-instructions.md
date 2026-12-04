@@ -11,7 +11,7 @@ La fuente de verdad es [`AGENTS.md`](../AGENTS.md) en la raíz. Este archivo res
 ## Comandos
 - `npm install` · `npm run dev:web` · `npm run dev:api`
 - `npm test` (todo) · `npm test -w web` / `npm test -w api`
-- `npm run typecheck`
+- `npm run typecheck` · `npm run lint` · `npm run check` (lo mismo que el pipeline) · `npm run db:reset`
 
 ## Convenciones
 - Dominio, errores y textos de UI en español (`calcularTotal`, `"Cantidad inválida"`).
@@ -34,3 +34,9 @@ La fuente de verdad es [`AGENTS.md`](../AGENTS.md) en la raíz. Este archivo res
 - Endpoints de una cooperativa: exigí su token y filtrá por `cooperativa_id` en el SQL; un recurso ajeno responde 404, con su test.
 - Escrituras en más de una tabla, en una transacción (`db.transaccion`).
 - Tests de integración contra la base de prueba (`TEST_DATABASE_URL`), sin simular lo que se prueba.
+
+## MVP (M6)
+- Dos roles: `cooperativa` y `comprador`. Rutas protegidas con `autenticar(db, rol)` (`api/src/auth/autenticar.ts`).
+- Estados del pedido: recibido → preparado → entregado; cancelado desde recibido o preparado.
+- Productos con baja lógica (`activo = false`), nunca `DELETE`.
+- Endpoint nuevo o cambiado → actualizá `docs/openapi.yaml` en el mismo PR. Cambio visible → línea en `CHANGELOG.md`.

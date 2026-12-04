@@ -61,3 +61,6 @@ Un 500 hacía parecer que fallaba el servidor cuando el error era del cliente, y
 ## Riesgos
 - Ninguno conocido: solo cambia la respuesta de errores que antes eran 500.
 ```
+
+## Uso real
+- Descripciones de los PR #3 y #4 (M5) y del PR del MVP (M6).

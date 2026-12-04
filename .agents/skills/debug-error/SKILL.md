@@ -31,3 +31,6 @@ Si falta alguno de estos datos, pedilo antes de diagnosticar. Stack del proyecto
 3. **Fix**: el cambio mínimo, como diff.
 4. **Verificación**: comandos a correr (`npm test`, `npm run typecheck`) y qué resultado esperás.
 5. **Riesgos**: qué otro caso podría estar afectado.
+
+## Uso real
+- M6: los dos bugs del recorrido en celular (página más ancha que la pantalla y stock viejo después de confirmar un pedido). Se reprodujeron primero con el recorrido automático, que fallaba, y después se arreglaron. Ver `docs/bitacora.md`.

@@ -47,3 +47,6 @@ return redondearA2Decimales(total);
 ```
 
 Motivo: darle nombre a la intención y poder reutilizarla. Los 13 tests de `calcularTotal.test.ts` pasan sin modificar.
+
+## Uso real
+- M4: extraer `esProducto` del slice del catálogo y nombrar el chequeo de respuesta vigente (commits `891f385` y `5d3a75a`), con los tests corridos antes y después.
