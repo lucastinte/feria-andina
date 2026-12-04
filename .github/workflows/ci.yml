@@ -2,7 +2,7 @@
 name: CI
 
 on:
-  pull_request: # todos los PR, también los que apuntan a otra rama (por ejemplo el #2)
+  pull_request: # todos los PR: los que van a main y también los que van a otra rama
   push:
     branches: [main]
 
@@ -41,6 +41,7 @@ jobs:
           node-version: 22
           cache: npm # reutiliza las dependencias entre corridas
       - run: npm ci # instala exactamente lo del package-lock.json
-      - run: npm run typecheck # tipos de web y api (hace de "lint" mientras no haya ESLint)
+      - run: npm run lint # Biome: any, dependencias de useEffect, imports sin usar, export default
+      - run: npm run typecheck # tipos de web y api
       - run: npm test # tests de web y api, incluidos los de integración
       - run: npm run build # comprueba que web y api compilan

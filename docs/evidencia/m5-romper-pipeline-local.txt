@@ -1,0 +1,23 @@
+# Romper el pipeline a propósito (local, con los mismos pasos que ci.yml)
+
+Cambio: en hayStockSuficiente, `cantidad <= stock` → `cantidad < stock` (pedir exactamente el stock deja de estar permitido).
+
+## En rojo
+$ npm run check
+Checked 56 files in 43ms. No fixes applied.
+Tests  14 passed (14)
+× crea el pedido (201), calcula el total y descuenta el stock 49ms
+× permite pedir exactamente el stock que hay (límite) 21ms
+× si dos personas compran el último gorro a la vez, solo una lo consigue 33ms
+× con stock 5, pedir 5 → true 8ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+Tests  4 failed | 112 passed (116)
+código de salida: 1
+
+## Arreglado (se revierte el cambio)
+$ npm run check
+código de salida: 0
+Checked 56 files in 32ms. No fixes applied.
+Tests  14 passed (14)
+Tests  116 passed (116)
+✓ built in 817ms

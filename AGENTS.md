@@ -20,8 +20,12 @@ Feria Andina es un marketplace de productores y artesanos de la Puna (Cardón So
 | Tests de todo | `npm test` |
 | Tests de una parte | `npm test -w web` / `npm test -w api` |
 | Chequeo de tipos | `npm run typecheck` |
+| Lint (Biome) | `npm run lint` |
+| Todo lo del pipeline | `npm run check` |
+| Recargar la base de desarrollo | `npm run db:reset` |
+| Token de una cooperativa | `npm run token:cooperativa -- <id>` |
 
-Antes de dar una tarea por terminada, corré `npm test` y `npm run typecheck` y confirmá que pasan.
+Antes de dar una tarea por terminada, corré `npm run check` (lint, tipos, tests y build: lo mismo que el pipeline) y confirmá que pasa.
 
 ## Convenciones
 - **Idioma:** nombres del dominio, mensajes de error y textos de UI en español (`calcularTotal`, `"Cantidad inválida"`). Palabras técnicas estándar en inglés están bien (`handler`, `props`).
@@ -43,6 +47,10 @@ Antes de dar una tarea por terminada, corré `npm test` y `npm run typecheck` y 
 - **Transacciones:** si una operación escribe en más de una tabla (pedido + stock), va en `db.transaccion(...)`; lo que se lee para decidir se bloquea con `FOR UPDATE`.
 - **Tests de integración:** contra la base de prueba (`TEST_DATABASE_URL`, con "test" en el nombre), nunca simulando la base ni la función que se prueba. Probá los límites de cada regla (por ejemplo stock 5: pedir 4, 5 y 6).
 - **Fixes de seguridad:** primero un test que reproduce el ataque y falla; después el fix.
+- **Contrato de la API:** si agregás, cambiás o borrás un endpoint, actualizá `docs/openapi.yaml` en el mismo PR (el test `api/src/openapi.test.ts` falla si las rutas no coinciden) y comparalo con el código, no solo lo generes.
+- **CHANGELOG:** cada PR que cambia algo visible agrega una línea en `## [Unreleased]` de `CHANGELOG.md`.
+- **README:** si cambia cómo se instala o se levanta el proyecto, actualizá el README y seguilo en una carpeta limpia antes de commitearlo.
+- **Pipeline:** nunca uses `|| true` ni `continue-on-error` en los pasos de tests o lint, y verificá en el repo oficial la versión de cada acción antes de cambiarla.
 - **Commits:** chicos y con Conventional Commits en español: `feat(web): …`, `fix(api): …`, `test: …`, `docs: …`, `chore: …`.
 
 ## Lo que la IA NO debe hacer
