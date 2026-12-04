@@ -4,6 +4,8 @@ import estilos from './TarjetaProducto.module.css';
 
 interface Props {
   producto: Producto;
+  /** Si se pasa y hay stock, muestra el botón «Agregar al carrito». */
+  onAgregar?: (producto: Producto) => void;
 }
 
 /**
@@ -15,7 +17,7 @@ interface Props {
  * @example
  * <TarjetaProducto producto={{ id: 1, nombre: 'Poncho de llama', precio: 45000, stock: 3 }} />
  */
-export function TarjetaProducto({ producto }: Props) {
+export function TarjetaProducto({ producto, onAgregar }: Props) {
   const { nombre, precio, stock } = producto;
   const hayStock = stock > 0;
 
@@ -26,6 +28,11 @@ export function TarjetaProducto({ producto }: Props) {
         <>
           <p className={estilos.precio}>{formatearPesos(precio)}</p>
           <p className={estilos.stock}>Stock: {stock}</p>
+          {onAgregar && (
+            <button type="button" className={estilos.agregar} onClick={() => onAgregar(producto)}>
+              Agregar al carrito
+            </button>
+          )}
         </>
       ) : (
         <p className={estilos.sinStock}>Sin stock</p>

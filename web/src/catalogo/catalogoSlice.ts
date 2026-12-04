@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import type { Producto } from '../types';
+import { pedirApi } from '../api/cliente';
+import type { Cooperativa, Producto } from '../types';
 import { esProducto } from './esProducto';
 
 export const MENSAJE_ERROR_CATALOGO = 'No pudimos cargar el catálogo.';
@@ -15,6 +16,8 @@ export interface EstadoCatalogo {
   error: string | null;
   /** Id del pedido en curso: si llega una respuesta de un pedido viejo, se ignora. */
   pedidoActual: string | null;
+  /** Cooperativas para elegir a cuál comprarle. */
+  cooperativas: Cooperativa[];
 }
 
 const estadoInicial: EstadoCatalogo = {
@@ -22,6 +25,7 @@ const estadoInicial: EstadoCatalogo = {
   estado: 'inicial',
   error: null,
   pedidoActual: null,
+  cooperativas: [],
 };
 
 /** Pide a la API los productos de una cooperativa (GET /api/productos). */
@@ -49,6 +53,12 @@ function esDelPedidoActual(state: EstadoCatalogo, requestId: string): boolean {
   return state.pedidoActual === requestId;
 }
 
+/** GET /api/cooperativas (público). */
+export const cargarCooperativas = createAsyncThunk<Cooperativa[], void>(
+  'catalogo/cargarCooperativas',
+  async (_, { signal }) => (await pedirApi('/cooperativas', { signal })) as Cooperativa[],
+);
+
 const catalogoSlice = createSlice({
   name: 'catalogo',
   initialState: estadoInicial,
@@ -56,6 +66,9 @@ const catalogoSlice = createSlice({
   extraReducers: (builder) => {
     // Las "mutaciones" de acá son seguras: Redux Toolkit (Immer) arma un estado nuevo.
     builder
+      .addCase(cargarCooperativas.fulfilled, (state, action) => {
+        state.cooperativas = action.payload;
+      })
       .addCase(cargarProductos.pending, (state, action) => {
         state.estado = 'cargando';
         state.error = null;

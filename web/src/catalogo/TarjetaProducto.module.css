@@ -30,3 +30,14 @@
   font-weight: 600;
   color: #a12a2a;
 }
+
+.agregar {
+  margin-top: 0.5rem;
+  min-height: 2.75rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--acento);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
