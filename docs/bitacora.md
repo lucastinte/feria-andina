@@ -2,6 +2,12 @@
 
 Una entrada por decisión importante, de la más nueva a la más vieja. Herramienta: Claude (Anthropic) trabajando en el repo con las reglas de `AGENTS.md`; Copilot en el M1. El detalle de cada módulo está en `docs/bitacora-m2.md` a `docs/bitacora-m5.md`.
 
+## 2026-12-04 · Regla que protege `main` (#10)
+- Quién: Lucas
+- Qué hicimos: ruleset «Proteger main» en GitHub (Settings → Rules), activo sobre la rama por defecto: no se puede borrar `main`, no se permite force push y el check `test` del pipeline es obligatorio para actualizarla. La IA no pudo crearlo por la API (sin permiso de escritura); lo configuré a mano siguiendo sus pasos.
+- Decisión: 🟢 aceptado
+- Cómo lo verificamos: la API de GitHub devuelve el ruleset `active` con `required_status_checks: test`, y este mismo PR queda bloqueado mientras el check no pase.
+
 ## 2026-12-04 · El catálogo no se actualizaba después de un pedido (#7)
 - Quién: Lucas
 - Prompt: recorrido completo en un navegador de celular (Playwright) con la skill `debug-error`: reproducir primero, después arreglar.
