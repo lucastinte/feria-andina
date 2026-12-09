@@ -4,9 +4,9 @@ import type { Consultor } from '../baseDeDatos.js';
 import { ErrorDeNegocio } from '../errores/ErrorDeNegocio.js';
 import { type Rol, hashDeToken, tokenDe } from './autenticar.js';
 import { hashearClave, verificarClave } from './clave.js';
+import { normalizarTelefono } from './normalizarTelefono.js';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const TELEFONO = /^\d{8,15}$/;
 const CLAVE_MINIMA = 8;
 
 function esObjeto(valor: unknown): valor is Record<string, unknown> {
@@ -64,11 +64,11 @@ export function crearRutasAuth(db: Consultor): Router {
     const body = esObjeto(req.body) ? req.body : {};
     const nombre = texto(body.nombre);
     const email = texto(body.email).toLowerCase();
-    const telefono = texto(body.telefono);
+    const telefono = normalizarTelefono(texto(body.telefono));
     const clave = typeof body.clave === 'string' ? body.clave : '';
     if (!nombre) throw new ErrorDeNegocio(400, 'El nombre es obligatorio');
     if (!EMAIL.test(email)) throw new ErrorDeNegocio(400, 'Email inválido');
-    if (!TELEFONO.test(telefono)) throw new ErrorDeNegocio(400, 'Teléfono inválido');
+    if (!telefono) throw new ErrorDeNegocio(400, 'Teléfono inválido');
     if (clave.length < CLAVE_MINIMA) throw new ErrorDeNegocio(400, `La clave necesita al menos ${CLAVE_MINIMA} caracteres`);
 
     const { rows } = await db.query(

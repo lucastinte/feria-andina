@@ -89,7 +89,10 @@ paths:
               properties:
                 nombre: { type: string, minLength: 1 }
                 email: { type: string, format: email }
-                telefono: { type: string, pattern: '^[0-9]{8,15}$' }
+                telefono:
+                  type: string
+                  description: Entre 8 y 15 dígitos. Se aceptan `+` al principio, espacios, guiones, puntos y paréntesis; se guarda solo con dígitos.
+                  examples: ['+54 9 388 555-1234', '3885551234']
                 clave: { type: string, minLength: 8 }
       responses:
         '201':

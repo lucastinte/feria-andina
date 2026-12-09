@@ -73,6 +73,28 @@ describe.skipIf(!URL_BASE_PRUEBA)('Login con dos roles (RF1, integración)', () 
   });
 
   it.each([
+    ['+54 9 388 555-1234', '5493885551234'],
+    ['388 555 1234', '3885551234'],
+  ])('el registro acepta el teléfono %s y lo guarda como %s (issue #14)', async (telefono, guardado) => {
+    const res = await request(app)
+      .post('/auth/registro')
+      .send({ nombre: 'Luis Cruz', email: 'luis@comprador.test', telefono, clave: 'clave-larga-1' });
+
+    expect(res.status).toBe(201);
+    const { rows } = await db.query('SELECT telefono FROM usuarios WHERE email = $1', ['luis@comprador.test']);
+    expect(rows[0]?.telefono).toBe(guardado);
+  });
+
+  it('el registro sigue rechazando un teléfono con letras', async () => {
+    const res = await request(app)
+      .post('/auth/registro')
+      .send({ nombre: 'Luis Cruz', email: 'luis@comprador.test', telefono: 'abc12345678', clave: 'clave-larga-1' });
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: 'Teléfono inválido' });
+  });
+
+  it.each([
     ['email repetido', { nombre: 'Ana', email: 'ana@comprador.test', telefono: '3885551234', clave: 'clave-larga-1' }, 409],
     ['clave de 7 caracteres', { nombre: 'Ana', email: 'nueva@x.test', telefono: '3885551234', clave: '1234567' }, 400],
     ['email sin arroba', { nombre: 'Ana', email: 'ana.x.test', telefono: '3885551234', clave: 'clave-larga-1' }, 400],

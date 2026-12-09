@@ -8,6 +8,9 @@ Mientras la versión empiece con 0, la API todavía puede cambiar entre versione
 
 ## [Unreleased]
 
+### Fixed
+- El registro de compradores acepta el teléfono con `+`, espacios, guiones o paréntesis (como lo autocompleta el celular) y lo guarda solo con dígitos (#14).
+
 ## [0.3.0] - 2026-12-04
 
 ### Added
