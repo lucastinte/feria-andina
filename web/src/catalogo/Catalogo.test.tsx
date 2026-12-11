@@ -61,6 +61,18 @@ describe('Catalogo', () => {
     expect(await screen.findByText('Esta cooperativa todavía no tiene productos.')).toBeTruthy();
   });
 
+  it('si se filtra por técnica y no hay nada, lo dice con la técnica elegida', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => respuestaJson([])));
+
+    render(
+      <Provider store={crearStore()}>
+        <Catalogo cooperativaId={1} tecnica="cerámica" />
+      </Provider>,
+    );
+
+    expect(await screen.findByText('No hay productos de cerámica en esta cooperativa.')).toBeTruthy();
+  });
+
   it('vuelve a pedir los productos cuando cambia la cooperativa', async () => {
     const fetchFalso = vi.fn(async (_url: string) => respuestaJson([]));
     vi.stubGlobal('fetch', fetchFalso);

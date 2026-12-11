@@ -53,11 +53,11 @@ export async function cargarDatosDePrueba(db: BaseDeDatosConPool): Promise<void>
     [],
   );
   await db.query(
-    `INSERT INTO productos (cooperativa_id, nombre, precio, stock) VALUES
-       (1, 'Poncho de llama', 45000.00, 3),
-       (1, 'Gorro de alpaca', 12500.00, 1),
-       (1, 'Medias de llama', 6800.50, 0),
-       (2, 'Quinoa blanca 1 kg', 3200.00, 10)`,
+    `INSERT INTO productos (cooperativa_id, nombre, precio, stock, tecnica) VALUES
+       (1, 'Poncho de llama', 45000.00, 3, 'telar'),
+       (1, 'Gorro de alpaca', 12500.00, 1, 'tejido a mano'),
+       (1, 'Medias de llama', 6800.50, 0, 'tejido a mano'),
+       (2, 'Quinoa blanca 1 kg', 3200.00, 10, NULL)`,
     [],
   );
   const clave = await hashearClave(CLAVE_DE_PRUEBA);

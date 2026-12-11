@@ -41,6 +41,16 @@ describe('slice catalogo', () => {
     expect(fetchFalso.mock.calls[0]?.[0]).toBe('/api/productos?cooperativaId=1&pagina=2');
   });
 
+  it('si se elige una técnica, la pide a la API', async () => {
+    const fetchFalso = vi.fn(async (_url: string) => respuestaJson([poncho]));
+    vi.stubGlobal('fetch', fetchFalso);
+    const store = crearStore();
+
+    await store.dispatch(cargarProductos({ cooperativaId: 1, tecnica: 'tejido a mano' }));
+
+    expect(fetchFalso.mock.calls[0]?.[0]).toBe('/api/productos?cooperativaId=1&pagina=1&tecnica=tejido+a+mano');
+  });
+
   it('pasa a "error" con un mensaje si la API responde 400 o 500', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => respuestaJson({ error: 'cooperativaId inválido' }, 400)));
     const store = crearStore();

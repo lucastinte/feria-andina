@@ -55,6 +55,27 @@ describe('GET /productos', () => {
     expect(llamada?.valores).toEqual([7, 20, 0]);
   });
 
+  it('con ?tecnica=telar filtra por técnica, también como parámetro', async () => {
+    const { db, llamadas } = crearBaseFalsa();
+
+    const respuesta = await request(crearApp(db)).get('/productos?cooperativaId=7&tecnica=telar');
+
+    expect(respuesta.status).toBe(200);
+    expect(llamadas[0]?.texto).toMatch(/tecnica = \$4/);
+    expect(llamadas[0]?.texto).not.toContain('telar');
+    expect(llamadas[0]?.valores).toEqual([7, 20, 0, 'telar']);
+  });
+
+  it('responde 400 si la técnica no está en la lista, sin consultar la base', async () => {
+    const { db, llamadas } = crearBaseFalsa();
+
+    const respuesta = await request(crearApp(db)).get("/productos?cooperativaId=7&tecnica=' OR 1=1 --");
+
+    expect(respuesta.status).toBe(400);
+    expect(respuesta.body).toEqual({ error: 'tecnica inválida' });
+    expect(llamadas).toHaveLength(0);
+  });
+
   it('pagina de a 20: la página 3 salta los primeros 40', async () => {
     const { db, llamadas } = crearBaseFalsa();
 

@@ -158,6 +158,12 @@ paths:
           required: false
           description: Entero positivo, solo dígitos. Por defecto 1. Una página sin productos devuelve `[]`.
           schema: { type: string, pattern: '^[1-9][0-9]*$', default: '1' }
+        - name: tecnica
+          in: query
+          required: false
+          description: Si viene, solo los productos de esa técnica. Sin este parámetro, todo el catálogo.
+          schema: { type: string, enum: [telar, tejido a mano, cerámica] }
+          example: telar
       responses:
         '200':
           description: Hasta 20 productos ordenados por nombre (puede venir vacío).
@@ -167,7 +173,7 @@ paths:
                 type: array
                 items: { $ref: '#/components/schemas/Producto' }
         '400':
-          description: '`cooperativaId` falta o es inválido, o `pagina` es inválida.'
+          description: '`cooperativaId` falta o es inválido, o `pagina` o `tecnica` son inválidas.'
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -175,6 +181,7 @@ paths:
                 falta: { value: { error: cooperativaId es obligatorio } }
                 invalido: { value: { error: cooperativaId inválido } }
                 pagina: { value: { error: pagina inválida } }
+                tecnica: { value: { error: tecnica inválida } }
         '500': { $ref: '#/components/responses/ErrorInterno' }
 
     post:

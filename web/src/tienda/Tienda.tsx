@@ -3,6 +3,7 @@ import { Carrito } from '../carrito/Carrito';
 import { agregarAlCarrito } from '../carrito/carritoSlice';
 import { Catalogo } from '../catalogo/Catalogo';
 import { cargarCooperativas } from '../catalogo/catalogoSlice';
+import { TECNICAS, type Tecnica } from '../catalogo/tecnicas';
 import { useAppDispatch, useAppSelector } from '../hooks';
 import estilos from './Tienda.module.css';
 
@@ -12,7 +13,7 @@ interface Props {
   onIngresar: () => void;
 }
 
-/** Vista del comprador: elige cooperativa, recorre su catálogo de a 20 y arma el pedido. */
+/** Vista del comprador: elige cooperativa y técnica, recorre su catálogo de a 20 y arma el pedido. */
 export function Tienda({ onIngresar }: Props) {
   const dispatch = useAppDispatch();
   const { cooperativas, productos, estado } = useAppSelector((s) => s.catalogo);
@@ -20,6 +21,7 @@ export function Tienda({ onIngresar }: Props) {
   const ultimoPedido = useAppSelector((s) => s.carrito.ultimoPedido);
   const [elegida, setElegida] = useState<number | null>(null);
   const [pagina, setPagina] = useState(1);
+  const [tecnica, setTecnica] = useState<Tecnica | ''>('');
 
   useEffect(() => {
     const pedido = dispatch(cargarCooperativas());
@@ -49,6 +51,25 @@ export function Tienda({ onIngresar }: Props) {
             ))}
           </select>
         </label>
+        <label className={estilos.selector}>
+          Técnica
+          <select
+            value={tecnica}
+            onChange={(e) => {
+              const elegidaTecnica = TECNICAS.find((t) => t === e.target.value);
+              setTecnica(elegidaTecnica ?? '');
+              setPagina(1);
+            }}
+          >
+            <option value="">Todas</option>
+            {TECNICAS.map((t) => (
+              <option key={t} value={t}>
+                {t[0]?.toUpperCase()}
+                {t.slice(1)}
+              </option>
+            ))}
+          </select>
+        </label>
         {carritoDe !== null && carritoDe !== cooperativaId && (
           <p className={estilos.aviso}>Cada pedido es de una sola cooperativa: si agregás de esta, el carrito empieza de nuevo.</p>
         )}
@@ -58,6 +79,7 @@ export function Tienda({ onIngresar }: Props) {
             key={ultimoPedido?.id ?? 0}
             cooperativaId={cooperativaId}
             pagina={pagina}
+            tecnica={tecnica || undefined}
             onAgregar={(producto) => dispatch(agregarAlCarrito({ cooperativaId, producto }))}
           />
         )}

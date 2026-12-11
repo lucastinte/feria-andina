@@ -8,6 +8,9 @@ Mientras la versión empiece con 0, la API todavía puede cambiar entre versione
 
 ## [Unreleased]
 
+### Added
+- Filtro del catálogo por técnica (telar, tejido a mano, cerámica): `GET /productos?tecnica=` y un selector «Técnica» en la tienda. Hace falta `npm run db:reset` para sumar la columna nueva.
+
 ### Fixed
 - El registro de compradores acepta el teléfono con `+`, espacios, guiones o paréntesis (como lo autocompleta el celular) y lo guarda solo con dígitos (#14).
 

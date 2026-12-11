@@ -8,14 +8,14 @@ INSERT INTO cooperativas (id, nombre, localidad) VALUES
   (1, 'Manos de la Quebrada', 'Humahuaca'),
   (2, 'Quinoa del Altiplano', 'Abra Pampa');
 
-INSERT INTO productos (id, cooperativa_id, nombre, precio, stock) VALUES
-  (1, 1, 'Poncho de llama', 45000.00, 3),
-  (2, 1, 'Gorro de alpaca', 12500.00, 0),
-  (3, 1, 'Medias de llama', 6800.50, 12),
-  (4, 1, 'Chalina de vicuña', 38000.00, 2),
-  (5, 1, 'Tapiz tejido en telar', 62000.00, 1),
-  (6, 2, 'Quinoa blanca 1 kg', 3200.00, 40),
-  (7, 2, 'Harina de quinoa 500 g', 2100.00, 0);
+INSERT INTO productos (id, cooperativa_id, nombre, precio, stock, tecnica) VALUES
+  (1, 1, 'Poncho de llama', 45000.00, 3, 'telar'),
+  (2, 1, 'Gorro de alpaca', 12500.00, 0, 'tejido a mano'),
+  (3, 1, 'Medias de llama', 6800.50, 12, 'tejido a mano'),
+  (4, 1, 'Chalina de vicuña', 38000.00, 2, 'telar'),
+  (5, 1, 'Tapiz tejido en telar', 62000.00, 1, 'telar'),
+  (6, 2, 'Quinoa blanca 1 kg', 3200.00, 40, NULL),
+  (7, 2, 'Harina de quinoa 500 g', 2100.00, 0, NULL);
 
 -- Hash scrypt de "feria2026" (con sal fija solo para estos datos de demo).
 INSERT INTO usuarios (id, email, clave_hash, nombre, telefono, rol, cooperativa_id) VALUES
