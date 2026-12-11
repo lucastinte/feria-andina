@@ -13,6 +13,8 @@ CREATE TABLE IF NOT EXISTS productos (
   nombre         TEXT NOT NULL,
   precio         NUMERIC(12, 2) NOT NULL CHECK (precio >= 0),
   stock          INTEGER NOT NULL CHECK (stock >= 0),
+  -- Técnica para filtrar el catálogo (null = sin técnica, por ejemplo alimentos).
+  tecnica        TEXT CHECK (tecnica IN ('telar', 'tejido a mano', 'cerámica')),
   -- Baja lógica: un producto borrado deja de verse, pero los pedidos viejos lo siguen nombrando.
   activo         BOOLEAN NOT NULL DEFAULT true
 );

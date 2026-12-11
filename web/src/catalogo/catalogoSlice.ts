@@ -2,12 +2,15 @@ import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import { pedirApi } from '../api/cliente';
 import type { Cooperativa, Producto } from '../types';
 import { esProducto } from './esProducto';
+import type { Tecnica } from './tecnicas';
 
 export const MENSAJE_ERROR_CATALOGO = 'No pudimos cargar el catálogo.';
 
 export interface PedidoDeProductos {
   cooperativaId: number;
   pagina?: number;
+  /** Si viene, solo los productos de esa técnica. */
+  tecnica?: Tecnica;
 }
 
 export interface EstadoCatalogo {
@@ -33,11 +36,12 @@ export const cargarProductos = createAsyncThunk<
   Producto[],
   PedidoDeProductos,
   { rejectValue: string }
->('catalogo/cargarProductos', async ({ cooperativaId, pagina = 1 }, { rejectWithValue, signal }) => {
+>('catalogo/cargarProductos', async ({ cooperativaId, pagina = 1, tecnica }, { rejectWithValue, signal }) => {
   const params = new URLSearchParams({
     cooperativaId: String(cooperativaId),
     pagina: String(pagina),
   });
+  if (tecnica) params.set('tecnica', tecnica);
   const respuesta = await fetch(`/api/productos?${params.toString()}`, { signal });
   if (!respuesta.ok) return rejectWithValue(MENSAJE_ERROR_CATALOGO);
 

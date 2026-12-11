@@ -1,11 +1,13 @@
 import { ErrorDeNegocio } from '../errores/ErrorDeNegocio.js';
 import { aEnteroPositivo } from '../validaciones/aEnteroPositivo.js';
+import { esTecnica } from './tecnicas.js';
 import type { ConsultaProductos } from './tipos.js';
 
 /**
  * Valida los query params de GET /productos.
  * `cooperativaId` es obligatorio; `pagina` es opcional y vale 1 por defecto.
  * Ambos tienen que ser enteros positivos escritos solo con dígitos.
+ * `tecnica` es opcional y tiene que ser una de las de la lista (`TECNICAS`).
  * @throws ErrorDeNegocio 400 si algún dato es inválido.
  */
 export function validarConsultaProductos(query: Record<string, unknown>): ConsultaProductos {
@@ -22,5 +24,9 @@ export function validarConsultaProductos(query: Record<string, unknown>): Consul
     throw new ErrorDeNegocio(400, 'pagina inválida');
   }
 
-  return { cooperativaId, pagina };
+  if (query.tecnica === undefined) return { cooperativaId, pagina };
+  if (!esTecnica(query.tecnica)) {
+    throw new ErrorDeNegocio(400, 'tecnica inválida');
+  }
+  return { cooperativaId, pagina, tecnica: query.tecnica };
 }
