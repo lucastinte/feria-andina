@@ -3,9 +3,7 @@
 Equipo de una persona (Lucas). Se revisan en cada retro; la última fue el 14/12/2026 (`docs/retro-sprint.md`).
 
 - **Horario de trabajo:** de 18 a 22 h. Ahí respondo y hago las reuniones.
-- **Canales:**
-  - WhatsApp: coordinar y avisar lo urgente.
-  - GitHub: las tareas y los bugs van en un issue, y las dudas técnicas sobre un cambio, en su PR. Así quedan escritas.
+- **Canal:** todo por WhatsApp: coordinar, avisar lo urgente y las dudas.
 - **Review:** un PR se revisa en menos de 48 h.
 - **Definición de terminado:**
   - `npm run check` en verde (lint, tipos, tests y build);
